@@ -1,0 +1,24 @@
+style "p_fond" {
+  bg[NORMAL] = "#EEF0F3"
+}
+style "p_bouton" {
+  bg[NORMAL]   = "#1B2233"
+  bg[PRELIGHT] = "#2C3650"
+  bg[ACTIVE]   = "#0F1420"
+}
+style "p_texte_bouton" {
+  fg[NORMAL]   = "#FFFFFF"
+  fg[PRELIGHT] = "#FFFFFF"
+  fg[ACTIVE]   = "#FFFFFF"
+}
+style "p_entete" {
+  bg[NORMAL]   = "#FFFFFF"
+  bg[PRELIGHT] = "#E4E6EA"
+  fg[NORMAL]   = "#111111"
+  fg[PRELIGHT] = "#111111"
+}
+widget "passager" style "p_fond"
+widget "passager*GtkButton" style "p_bouton"
+widget "passager*GtkButton*GtkLabel" style "p_texte_bouton"
+widget "passager*GtkTreeView*GtkButton" style "p_entete"
+widget "passager*GtkTreeView*GtkButton*GtkLabel" style "p_entete"

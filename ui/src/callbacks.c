@@ -4,14 +4,24 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <ctype.h>
+#include <time.h>
 #include <gtk/gtk.h>
-
 
 #include "vols.h"
 #include "callbacks.h"
 #include "interface.h"
 #include "support.h"
 #include "vols_ui.h"
+
+static void message_vol (GtkWidget *parent, GtkMessageType type, const char *texte);
+
+
+/*  Utilitaires dates                                                  */
+
+
 static int date_existe(int j, int m, int a)
 {
     int jours[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -33,20 +43,23 @@ static int lire_date(GtkWidget *w, const char *id_check, const char *id_j,
                      const char *id_m, const char *id_a,
                      const char *nom_champ, char *resultat)
 {
+    GtkSpinButton *sj, *sm, *sa;
+    int j, m, a;
+
     resultat[0] = '\0';
     if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(lookup_widget(w, id_check))))
         return 1;
 
-    GtkSpinButton *sj = GTK_SPIN_BUTTON(lookup_widget(w, id_j));
-    GtkSpinButton *sm = GTK_SPIN_BUTTON(lookup_widget(w, id_m));
-    GtkSpinButton *sa = GTK_SPIN_BUTTON(lookup_widget(w, id_a));
+    sj = GTK_SPIN_BUTTON(lookup_widget(w, id_j));
+    sm = GTK_SPIN_BUTTON(lookup_widget(w, id_m));
+    sa = GTK_SPIN_BUTTON(lookup_widget(w, id_a));
     gtk_spin_button_update(sj);
     gtk_spin_button_update(sm);
     gtk_spin_button_update(sa);
 
-    int j = gtk_spin_button_get_value_as_int(sj);
-    int m = gtk_spin_button_get_value_as_int(sm);
-    int a = gtk_spin_button_get_value_as_int(sa);
+    j = gtk_spin_button_get_value_as_int(sj);
+    m = gtk_spin_button_get_value_as_int(sm);
+    a = gtk_spin_button_get_value_as_int(sa);
 
     if (!date_existe(j, m, a)) {
         char msg[120];
@@ -66,9 +79,13 @@ static int date_en_entier(const char *s)
     return a * 10000 + m * 100 + j;
 }
 
+
+/*  Interface administrateur : recherche                               */
+
+
 void on_btn_rechercher_clicked(GtkButton *button, gpointer user_data)
 {
-        GtkWidget *w = gtk_widget_get_toplevel(GTK_WIDGET(button));
+    GtkWidget *w = gtk_widget_get_toplevel(GTK_WIDGET(button));
     const char *dep  = gtk_entry_get_text(GTK_ENTRY(lookup_widget(w, "entry_depart")));
     const char *dest = gtk_entry_get_text(GTK_ENTRY(lookup_widget(w, "entry_destination")));
     char d_dep[11], d_arr[11];
@@ -88,6 +105,7 @@ void on_btn_rechercher_clicked(GtkButton *button, gpointer user_data)
     afficher_vols_criteres(GTK_TREE_VIEW(lookup_widget(w, "treeview_vols")),
                            dep, dest, d_dep, d_arr, "");
 }
+
 void on_check_date_depart_toggled(GtkToggleButton *togglebutton, gpointer user_data)
 {
     GtkWidget *w = gtk_widget_get_toplevel(GTK_WIDGET(togglebutton));
@@ -102,7 +120,12 @@ void on_check_date_arrivee_toggled(GtkToggleButton *togglebutton, gpointer user_
                              gtk_toggle_button_get_active(togglebutton));
 }
 
+
+/*  Formulaire ajout / modification                                    */
+
+
 #define CREER_FORMULAIRE create_fenetre_ajoute_vol
+
 /* Recalcule et affiche la duree a partir des heures du formulaire */
 static void maj_duree (GtkWidget *form)
 {
@@ -123,13 +146,80 @@ static void on_spin_heure_changed (GtkSpinButton *sb, gpointer form)
     maj_duree (GTK_WIDGET (form));
 }
 
-/* Champ Duree en affichage seul, mis a jour quand on change une heure */
+static const char *LISTE_STATUTS[] = { "Prevu", "A l'heure", "Retarde", "Annule" };
+
+static const char *RADIOS_STATUT[] = { "radio_prevu_aj", "radio_alheure_aj",
+                                       "radio_retarde_aj", "radio_annule_aj" };
+
+/* Coche le bouton radio du statut donne (Prevu par defaut) */
+static void statut_set (GtkWidget *form, const char *texte)
+{
+    int i, choix = 0;
+    GtkWidget *radio;
+    for (i = 0; i < 4; i++)
+        if (texte != NULL && strcmp (texte, LISTE_STATUTS[i]) == 0)
+            choix = i;
+    radio = lookup_widget (form, RADIOS_STATUT[choix]);
+    if (radio != NULL)
+        gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (radio), TRUE);
+}
+
+/* Copie dans out le statut dont le bouton radio est coche */
+static void statut_lire (GtkWidget *form, char *out)
+{
+    int i;
+    GtkWidget *radio;
+    strcpy (out, LISTE_STATUTS[0]);
+    for (i = 0; i < 4; i++) {
+        radio = lookup_widget (form, RADIOS_STATUT[i]);
+        if (radio != NULL && gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (radio)))
+            strcpy (out, LISTE_STATUTS[i]);
+    }
+}
+
+/* Compagnie : lecture / selection dans le combo (les items ont des espaces devant) */
+static void compagnie_set (GtkWidget *form, const char *nom)
+{
+    GtkComboBox *cb = GTK_COMBO_BOX (lookup_widget (form, "combo_compagnie_aj"));
+    int i;
+
+    for (i = 0; i < 7; i++) {
+        gchar *t;
+        int trouve;
+
+        gtk_combo_box_set_active (cb, i);
+        t = gtk_combo_box_get_active_text (cb);
+        if (t == NULL)
+            continue;
+        g_strstrip (t);
+        trouve = (strcmp (t, nom) == 0);
+        g_free (t);
+        if (trouve)
+            return;
+    }
+    gtk_combo_box_set_active (cb, -1);   /* compagnie inconnue : aucune selection */
+}
+
+static int compagnie_lire (GtkWidget *form, char *dest, size_t taille)
+{
+    GtkComboBox *cb = GTK_COMBO_BOX (lookup_widget (form, "combo_compagnie_aj"));
+    gchar *t = gtk_combo_box_get_active_text (cb);
+
+    if (t == NULL)
+        return 0;
+    g_strstrip (t);
+    snprintf (dest, taille, "%s", t);
+    g_free (t);
+    return 1;
+}
+
 static void preparer_formulaire (GtkWidget *form)
 {
     static const char *spins[] = { "spin_h_dep_aj", "spin_min_dep_aj",
                                    "spin_h_arr_aj", "spin_min_arr_aj" };
     int i;
 
+    statut_set (form, "Prevu");
     gtk_editable_set_editable (GTK_EDITABLE (lookup_widget (form, "entry_duree_aj")), FALSE);
     gtk_label_set_text (GTK_LABEL (lookup_widget (form, "label_duree_aj")), "Duree (auto)");
     for (i = 0; i < 4; i++)
@@ -142,34 +232,22 @@ void
 on_btn_ajouter_clicked                 (GtkButton       *button,
                                         gpointer         user_data)
 {
-  GtkWidget *principale = gtk_widget_get_toplevel (GTK_WIDGET (button));
-  GtkWidget *formulaire = CREER_FORMULAIRE ();
+    GtkWidget *principale = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    GtkWidget *formulaire = CREER_FORMULAIRE ();
+
     preparer_formulaire (formulaire);
-
-  g_object_set_data (G_OBJECT (formulaire), "mode", "ajout");
-  g_object_set_data (G_OBJECT (formulaire), "principale", principale);
-  gtk_window_set_transient_for (GTK_WINDOW (formulaire), GTK_WINDOW (principale));
-  gtk_widget_show (formulaire);
-}
-
-void
-on_check_escale_aj_toggled             (GtkToggleButton *togglebutton,
-                                        gpointer         user_data)
-{
-  GtkWidget *champ = lookup_widget (GTK_WIDGET (togglebutton), "entry_escale_aj");
-
-  gtk_widget_set_sensitive (champ, gtk_toggle_button_get_active (togglebutton));
+    g_object_set_data (G_OBJECT (formulaire), "mode", "ajout");
+    g_object_set_data (G_OBJECT (formulaire), "principale", principale);
+    gtk_window_set_transient_for (GTK_WINDOW (formulaire), GTK_WINDOW (principale));
+    gtk_widget_show (formulaire);
 }
 
 void
 on_btn_annuler_aj_clicked              (GtkButton       *button,
                                         gpointer         user_data)
 {
-  gtk_widget_destroy (gtk_widget_get_toplevel (GTK_WIDGET (button)));
+    gtk_widget_destroy (gtk_widget_get_toplevel (GTK_WIDGET (button)));
 }
-
-
-static void message_vol (GtkWidget *parent, GtkMessageType type, const char *texte);
 
 static void spin_set (GtkWidget *form, const char *nom, int valeur)
 {
@@ -187,15 +265,17 @@ static void remplir_formulaire (GtkWidget *form, const Vol *v)
     char tmp[16];
     int j, m, a, h, mn;
 
+    statut_set (form, v->statut);
+
     snprintf (tmp, sizeof tmp, "%d", v->id);
     texte_set (form, "entry_id_aj", tmp);
     gtk_editable_set_editable (GTK_EDITABLE (lookup_widget (form, "entry_id_aj")), FALSE);
 
     texte_set (form, "entry_depart_aj", v->depart);
     texte_set (form, "entry_destination_aj", v->destination);
-    texte_set (form, "entry_compagnie_aj", v->compagnie);
     texte_set (form, "entry_aeroport_aj", v->aeroport);
     texte_set (form, "entry_duree_aj", v->duree);
+    compagnie_set (form, v->compagnie);
 
     if (sscanf (v->date, "%d/%d/%d", &j, &m, &a) == 3) {
         spin_set (form, "spin_jour_dep_aj", j);
@@ -222,7 +302,7 @@ on_btn_modifier_clicked                (GtkButton       *button,
                                         gpointer         user_data)
 {
     GtkWidget *principale = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    GtkTreeView *tv = GTK_TREE_VIEW (lookup_widget (GTK_WIDGET (button), "treeview_vols"));
+    GtkTreeView *tv = GTK_TREE_VIEW (lookup_widget (principale, "treeview_vols"));
     GtkTreeSelection *sel = gtk_tree_view_get_selection (tv);
     GtkTreeModel *model;
     GtkTreeIter iter;
@@ -255,74 +335,67 @@ on_btn_modifier_clicked                (GtkButton       *button,
     gtk_widget_show (form);
 }
 
-
 static void message_vol (GtkWidget *parent, GtkMessageType type, const char *texte)
 {
-  GtkWidget *dialogue = gtk_message_dialog_new (GTK_WINDOW (parent),
-                                                GTK_DIALOG_MODAL, type,
-                                                GTK_BUTTONS_OK, "%s", texte);
-  gtk_dialog_run (GTK_DIALOG (dialogue));
-  gtk_widget_destroy (dialogue);
+    GtkWidget *dialogue = gtk_message_dialog_new (GTK_WINDOW (gtk_widget_get_toplevel (parent)),
+                                                  GTK_DIALOG_MODAL, type,
+                                                  GTK_BUTTONS_OK, "%s", texte);
+    gtk_dialog_run (GTK_DIALOG (dialogue));
+    gtk_widget_destroy (dialogue);
 }
 
 void
 on_btn_supprimer_clicked               (GtkButton       *button,
                                         gpointer         user_data)
 {
-  GtkWidget *fenetre = gtk_widget_get_toplevel (GTK_WIDGET (button));
-  GtkWidget *treeview = lookup_widget (fenetre, "treeview_vols");
-  GtkTreeSelection *selection;
-  GtkTreeModel *model;
-  GtkTreeIter iter;
-  gchar *id_texte = NULL;
-  GtkWidget *confirmation;
-  gint reponse;
-  char question[100];
-  int id;
+    GtkWidget *fenetre = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    GtkWidget *treeview = lookup_widget (fenetre, "treeview_vols");
+    GtkTreeSelection *selection;
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+    gchar *id_texte = NULL;
+    GtkWidget *confirmation;
+    gint reponse;
+    char question[100];
+    int id;
 
-  selection = gtk_tree_view_get_selection (GTK_TREE_VIEW (treeview));
-  if (!gtk_tree_selection_get_selected (selection, &model, &iter))
-    {
-      message_vol (fenetre, GTK_MESSAGE_WARNING,
-                   "Veuillez selectionner un vol a supprimer.");
-      return;
+    selection = gtk_tree_view_get_selection (GTK_TREE_VIEW (treeview));
+    if (!gtk_tree_selection_get_selected (selection, &model, &iter)) {
+        message_vol (fenetre, GTK_MESSAGE_WARNING,
+                     "Veuillez selectionner un vol a supprimer.");
+        return;
     }
 
-  gtk_tree_model_get (model, &iter, 0, &id_texte, -1);
-  id = atoi (id_texte);
-  g_free (id_texte);
+    gtk_tree_model_get (model, &iter, 0, &id_texte, -1);
+    id = atoi (id_texte);
+    g_free (id_texte);
 
-  sprintf (question, "Voulez-vous vraiment supprimer le vol %d ?", id);
-  confirmation = gtk_message_dialog_new (GTK_WINDOW (fenetre),
-                                         GTK_DIALOG_MODAL,
-                                         GTK_MESSAGE_QUESTION,
-                                         GTK_BUTTONS_YES_NO, "%s", question);
-  reponse = gtk_dialog_run (GTK_DIALOG (confirmation));
-  gtk_widget_destroy (confirmation);
-  if (reponse != GTK_RESPONSE_YES)
-    return;
+    snprintf (question, sizeof question, "Voulez-vous vraiment supprimer le vol %d ?", id);
+    confirmation = gtk_message_dialog_new (GTK_WINDOW (fenetre),
+                                           GTK_DIALOG_MODAL,
+                                           GTK_MESSAGE_QUESTION,
+                                           GTK_BUTTONS_YES_NO, "%s", question);
+    reponse = gtk_dialog_run (GTK_DIALOG (confirmation));
+    gtk_widget_destroy (confirmation);
+    if (reponse != GTK_RESPONSE_YES)
+        return;
 
-  if (supprimer_vol (id))
-    {
-      afficher_vols (GTK_TREE_VIEW (treeview), NULL);
-      message_vol (fenetre, GTK_MESSAGE_INFO, "Vol supprime avec succes.");
-    }
-  else
-    message_vol (fenetre, GTK_MESSAGE_ERROR, "Impossible de supprimer ce vol.");
+    if (supprimer_vol (id)) {
+        afficher_vols (GTK_TREE_VIEW (treeview), NULL);
+        message_vol (fenetre, GTK_MESSAGE_INFO, "Vol supprime avec succes.");
+    } else
+        message_vol (fenetre, GTK_MESSAGE_ERROR, "Impossible de supprimer ce vol.");
 }
-
 
 void
 on_btn_affecter_clicked                (GtkButton       *button,
                                         gpointer         user_data)
 {
-
+    /* a implementer */
 }
 
+/*  Validation et enregistrement                                       */
 
-#include <string.h>
-#include <strings.h>
-#include <ctype.h>
 
 /* Lit un champ texte obligatoire : espaces retires, pas de ';', taille limitee. */
 static int champ_valide (GtkWidget *form, const char *nom, const char *libelle,
@@ -410,9 +483,14 @@ on_btn_enregistrer_aj_clicked          (GtkButton       *button,
     /* --- Champs texte --- */
     if (!champ_valide (form, "entry_depart_aj", "Ville de depart", v.depart, sizeof v.depart)
      || !champ_valide (form, "entry_destination_aj", "Destination", v.destination, sizeof v.destination)
-     || !champ_valide (form, "entry_compagnie_aj", "Compagnie", v.compagnie, sizeof v.compagnie)
      || !champ_valide (form, "entry_aeroport_aj", "Aeroport", v.aeroport, sizeof v.aeroport))
         return;
+
+    /* --- Compagnie (liste deroulante) --- */
+    if (!compagnie_lire (form, v.compagnie, sizeof v.compagnie)) {
+        message_vol (form, GTK_MESSAGE_WARNING, "Choisissez une compagnie.");
+        return;
+    }
 
     if (strcasecmp (v.depart, v.destination) == 0) {
         message_vol (form, GTK_MESSAGE_WARNING,
@@ -437,7 +515,7 @@ on_btn_enregistrer_aj_clicked          (GtkButton       *button,
         v.aeroport[i] = toupper ((unsigned char) v.aeroport[i]);
     }
 
-    /* --- Dates, heures et duree (saisies a la main) --- */
+    /* --- Dates, heures et duree --- */
     jd  = spin_val (form, "spin_jour_dep_aj");
     md  = spin_val (form, "spin_mois_dep_aj");
     ad  = spin_val (form, "spin_annee_dep_aj");
@@ -461,8 +539,7 @@ on_btn_enregistrer_aj_clicked          (GtkButton       *button,
     t_dep = minutes_abs (jd, md, ad, hd, mnd);
     t_arr = minutes_abs (ja, ma, aa, ha, mna);
     if (t_arr <= t_dep) {
-        message_vol (form, GTK_MESSAGE_WARNING,
-                     "L'arrivee doit etre apres le depart.");
+        message_vol (form, GTK_MESSAGE_WARNING, "L'arrivee doit etre apres le depart.");
         return;
     }
 
@@ -479,15 +556,12 @@ on_btn_enregistrer_aj_clicked          (GtkButton       *button,
     calculer_duree (v.h_depart, v.h_arrivee, duree);
     snprintf (v.duree, sizeof v.duree, "%s", duree);
 
-    /* Valeurs par defaut : l'avion sera affecte plus tard */
-    if (modif && chercher_vol (v.id, &ancien)) {
+    /* Avion : conserve en modification, "Non affecte" a la creation */
+    if (modif && chercher_vol (v.id, &ancien))
         strcpy (v.avion, ancien.avion);
-        strcpy (v.statut, ancien.statut);
-    } else {
+    else
         strcpy (v.avion, "Non affecte");
-        strcpy (v.statut, "Prevu");
-    }
-
+    statut_lire (form, v.statut);
 
     if (modif ? !modifier_vol (v.id, v) : !ajouter_vol (v)) {
         message_vol (form, GTK_MESSAGE_ERROR, "Erreur : le vol n'a pas pu etre enregistre.");
@@ -498,7 +572,176 @@ on_btn_enregistrer_aj_clicked          (GtkButton       *button,
     if (principale != NULL) {
         afficher_vols (GTK_TREE_VIEW (lookup_widget (principale, "treeview_vols")), NULL);
         snprintf (msg, sizeof msg, "Le vol %d a ete %s (duree : %s).",
-                   v.id, modif ? "modifie" : "ajoute", duree);
+                  v.id, modif ? "modifie" : "ajoute", duree);
         message_vol (principale, GTK_MESSAGE_INFO, msg);
     }
+}
+
+
+/*  Interface passager                                                 */
+
+
+static void details_set (GtkWidget *w, const char *nom, const char *texte)
+{
+    GtkWidget *label = lookup_widget (w, nom);
+
+    if (label != NULL)
+        gtk_label_set_text (GTK_LABEL (label), texte);
+}
+
+/* Le bouton Reserver n'est actif que si un vol reservable est selectionne */
+static void reserver_actif (GtkWidget *w, gboolean actif)
+{
+    GtkWidget *b = lookup_widget (w, "btn_reserver_p");
+
+    if (b != NULL)
+        gtk_widget_set_sensitive (b, actif);
+}
+
+static void details_vider (GtkWidget *w)
+{
+    static const char *noms[] = { "valeur_id_p", "valeur_depart_p", "valeur_dest_p",
+        "valeur_date_p", "valeur_hdep_p", "valeur_darr_p", "valeur_harr_p",
+        "valeur_duree_p", "valeur_compagnie_p", "valeur_statut_p" };
+    int i;
+
+    for (i = 0; i < 10; i++)
+        details_set (w, noms[i], "-");
+    reserver_actif (w, FALSE);
+}
+
+/* Appelee dans main.c juste apres create_fenetre_passager_vols() */
+void preparer_passager (GtkWidget *w)
+{
+    static const char *noms[] = { "eventbox_recherche_pass", "eventbox_liste_pass",
+        "eventbox_details_pass", "btn_rechercher_p", "btn_reserver_p" };
+    time_t t = time (NULL);
+    struct tm *lt = localtime (&t);
+    int i, annee = lt->tm_year + 1900;
+
+    /* noms utilises par les regles de data/theme_passager.rc */
+    gtk_widget_set_name (w, "fenetre_passager_vols");
+    for (i = 0; i < 5; i++) {
+        GtkWidget *x = lookup_widget (w, noms[i]);
+        if (x != NULL)
+            gtk_widget_set_name (x, noms[i]);
+    }
+
+    /* date du jour par defaut (la plage des spin commence en 2026) */
+    if (annee < 2026)
+        annee = 2026;
+    spin_set (w, "spin_jour_p", lt->tm_mday);
+    spin_set (w, "spin_mois_p", lt->tm_mon + 1);
+    spin_set (w, "spin_annee_p", annee);
+
+    details_vider (w);
+}
+
+void
+on_check_date_p_toggled                (GtkToggleButton *togglebutton,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (togglebutton));
+
+    gtk_widget_set_sensitive (lookup_widget (w, "box_date_p"),
+                              gtk_toggle_button_get_active (togglebutton));
+}
+
+void
+on_btn_rechercher_p_clicked            (GtkButton       *button,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    const char *dep  = gtk_entry_get_text (GTK_ENTRY (lookup_widget (w, "entry_depart_p")));
+    const char *dest = gtk_entry_get_text (GTK_ENTRY (lookup_widget (w, "entry_destination_p")));
+    char date[11];
+    int n;
+
+    if (!lire_date (w, "check_date_p", "spin_jour_p", "spin_mois_p", "spin_annee_p",
+                    "Date de depart", date))
+        return;
+
+    n = afficher_vols_passager (GTK_TREE_VIEW (lookup_widget (w, "treeview_vols_p")),
+                                dep, dest, date);
+    details_vider (w);
+    if (n == 0)
+        message_vol (w, GTK_MESSAGE_INFO, "Aucun vol ne correspond a votre recherche.");
+}
+
+void
+on_treeview_vols_p_cursor_changed      (GtkTreeView     *treeview,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (treeview));
+    GtkTreeSelection *sel = gtk_tree_view_get_selection (treeview);
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+    gchar *id_txt = NULL;
+    char id[12], duree[10];
+    Vol v;
+
+    if (!gtk_tree_selection_get_selected (sel, &model, &iter))
+        return;
+    gtk_tree_model_get (model, &iter, 0, &id_txt, -1);
+    if (id_txt == NULL)
+        return;
+    if (!chercher_vol (atoi (id_txt), &v)) {
+        g_free (id_txt);
+        return;
+    }
+    g_free (id_txt);
+
+    calculer_duree (v.h_depart, v.h_arrivee, duree);
+    snprintf (id, sizeof id, "%d", v.id);
+
+    details_set (w, "valeur_id_p", id);
+    details_set (w, "valeur_depart_p", v.depart);
+    details_set (w, "valeur_dest_p", v.destination);
+    details_set (w, "valeur_date_p", v.date);
+    details_set (w, "valeur_hdep_p", v.h_depart);
+    details_set (w, "valeur_darr_p", v.date_arrivee);
+    details_set (w, "valeur_harr_p", v.h_arrivee);
+    details_set (w, "valeur_duree_p", duree);
+    details_set (w, "valeur_compagnie_p", v.compagnie);
+    details_set (w, "valeur_statut_p", v.statut);
+
+    /* un vol annule ne peut pas etre reserve */
+    reserver_actif (w, strcmp (v.statut, "Annule") != 0);
+}
+
+void
+on_btn_reserver_p_clicked              (GtkButton       *button,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    GtkTreeView *tv = GTK_TREE_VIEW (lookup_widget (w, "treeview_vols_p"));
+    GtkTreeSelection *sel = gtk_tree_view_get_selection (tv);
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+    gchar *id_txt = NULL;
+    char msg[200];
+    Vol v;
+
+    if (!gtk_tree_selection_get_selected (sel, &model, &iter)) {
+        message_vol (w, GTK_MESSAGE_WARNING, "Selectionnez d'abord un vol.");
+        return;
+    }
+    gtk_tree_model_get (model, &iter, 0, &id_txt, -1);
+    if (id_txt == NULL || !chercher_vol (atoi (id_txt), &v)) {
+        g_free (id_txt);
+        message_vol (w, GTK_MESSAGE_ERROR, "Ce vol est introuvable.");
+        return;
+    }
+    g_free (id_txt);
+
+    if (strcmp (v.statut, "Annule") == 0) {
+        message_vol (w, GTK_MESSAGE_WARNING, "Ce vol est annule : reservation impossible.");
+        return;
+    }
+
+    /* Point d'entree du module Reservations (a brancher plus tard) */
+    snprintf (msg, sizeof msg, "Vol %d : %s -> %s, le %s a %s.\n"
+              "La reservation sera geree par le module Reservations.",
+              v.id, v.depart, v.destination, v.date, v.h_depart);
+    message_vol (w, GTK_MESSAGE_INFO, msg);
 }

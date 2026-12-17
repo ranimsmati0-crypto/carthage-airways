@@ -9,4 +9,7 @@ void afficher_vols_criteres(GtkTreeView *tv, const char *depart,
                             const char *destination, const char *date,
                             const char *date_arrivee, const char *heure);
 
+int afficher_vols_passager(GtkTreeView *tv, const char *depart,
+                           const char *destination, const char *date);
+
 #endif

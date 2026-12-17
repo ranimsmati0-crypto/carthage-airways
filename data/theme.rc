@@ -1,54 +1,44 @@
-style "carthage-dark"
-{
-  bg[NORMAL]        = "#0F1B2D"
-  bg[PRELIGHT]      = "#1B2B45"
-  bg[ACTIVE]        = "#1B2B45"
-  bg[SELECTED]      = "#2F80ED"
-  bg[INSENSITIVE]   = "#0F1B2D"
-  fg[NORMAL]        = "#E6EDF7"
-  fg[PRELIGHT]      = "#FFFFFF"
-  fg[ACTIVE]        = "#E6EDF7"
-  fg[SELECTED]      = "#FFFFFF"
-  fg[INSENSITIVE]   = "#6B7A90"
-  base[NORMAL]      = "#16243A"
-  base[SELECTED]    = "#2F80ED"
-  base[INSENSITIVE] = "#121E30"
-  text[NORMAL]      = "#E6EDF7"
-  text[SELECTED]    = "#FFFFFF"
-  text[INSENSITIVE] = "#6B7A90"
-}
-widget_class "*" style "carthage-dark"
+# Theme clair de l'interface passager (charge apres theme.rc)
 
-style "carthage-bleu" = "carthage-dark"
+style "pass_base"
 {
-  bg[NORMAL]   = "#2F80ED"
-  bg[PRELIGHT] = "#4A93F5"
-  bg[ACTIVE]   = "#1F6AD1"
-  fg[NORMAL]   = "#FFFFFF"
-  fg[PRELIGHT] = "#FFFFFF"
-  fg[ACTIVE]   = "#FFFFFF"
-}
-widget "*btn_rechercher" style "carthage-bleu"
-widget "*btn_ajouter"    style "carthage-bleu"
-
-# ---- Menu lateral commun (design.c) ----
-style "carthage-menu-item"
-{
-    bg[NORMAL]   = "#0F1B2D"
-    bg[PRELIGHT] = "#1B2B45"
-    bg[ACTIVE]   = "#1B2B45"
-    fg[NORMAL]   = "#E6EDF7"
-    fg[PRELIGHT] = "#FFFFFF"
+  bg[NORMAL]        = "#f3f4f6"
+  bg[PRELIGHT]      = "#e5e7eb"
+  bg[ACTIVE]        = "#d1d5db"
+  bg[SELECTED]      = "#2f80ed"
+  bg[INSENSITIVE]   = "#f3f4f6"
+  fg[NORMAL]        = "#111827"
+  fg[PRELIGHT]      = "#111827"
+  fg[ACTIVE]        = "#111827"
+  fg[SELECTED]      = "#ffffff"
+  fg[INSENSITIVE]   = "#9ca3af"
+  base[NORMAL]      = "#ffffff"
+  base[SELECTED]    = "#2f80ed"
+  base[INSENSITIVE] = "#f3f4f6"
+  text[NORMAL]      = "#111827"
+  text[SELECTED]    = "#ffffff"
+  text[INSENSITIVE] = "#9ca3af"
 }
 
-style "carthage-menu-item-actif"
+style "pass_carte" = "pass_base"
 {
-    bg[NORMAL]   = "#1F3A63"
-    bg[PRELIGHT] = "#1F3A63"
-    bg[ACTIVE]   = "#1F3A63"
-    fg[NORMAL]   = "#FFFFFF"
-    fg[PRELIGHT] = "#FFFFFF"
+  bg[NORMAL] = "#ffffff"
 }
 
-widget "*carthage_menu*"       style "carthage-menu-item"
-widget "*carthage_menu_actif*" style "carthage-menu-item-actif"
+style "pass_bouton" = "pass_base"
+{
+  bg[NORMAL]   = "#111827"
+  bg[PRELIGHT] = "#1f2937"
+  bg[ACTIVE]   = "#000000"
+  fg[NORMAL]   = "#ffffff"
+  fg[PRELIGHT] = "#ffffff"
+  fg[ACTIVE]   = "#ffffff"
+}
+
+widget_class "*" style "pass_base"
+
+widget "*eventbox_recherche_pass"  style "pass_carte"
+widget "*eventbox_liste_pass"      style "pass_carte"
+widget "*eventbox_details_pass"    style "pass_carte"
+widget "*btn_rechercher_p"         style "pass_bouton"
+widget "*btn_reserver_p"           style "pass_bouton"

@@ -80,3 +80,46 @@ void afficher_vols_criteres(GtkTreeView *tv, const char *depart,
 
     remplir_tableau(tv, tab, n);
 }
+
+
+/* ---- Liste des resultats cote passager : 5 colonnes ---- */
+enum { PCOL_ID, PCOL_DEPART, PCOL_DEST, PCOL_DATE, PCOL_HDEP, PNB_COL };
+
+int afficher_vols_passager(GtkTreeView *tv, const char *depart,
+                           const char *destination, const char *date)
+{
+    const char *titres[PNB_COL] = {"Vol", "Depart", "Destination", "Date", "Heure depart"};
+    Vol tab[MAX_VOLS];
+    GtkListStore *store;
+    GtkTreeIter iter;
+    char id[12];
+    int n, i;
+
+    n = charger_vols_criteres(tab, MAX_VOLS, depart, destination, date, "", "");
+
+    if (gtk_tree_view_get_column(tv, 0) == NULL) {
+        for (i = 0; i < PNB_COL; i++) {
+            GtkCellRenderer *r = gtk_cell_renderer_text_new();
+            GtkTreeViewColumn *c = gtk_tree_view_column_new_with_attributes(
+                titres[i], r, "text", i, NULL);
+            gtk_tree_view_append_column(tv, c);
+        }
+    }
+
+    store = gtk_list_store_new(PNB_COL, G_TYPE_STRING, G_TYPE_STRING,
+                               G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
+    for (i = 0; i < n; i++) {
+        sprintf(id, "%d", tab[i].id);
+        gtk_list_store_append(store, &iter);
+        gtk_list_store_set(store, &iter,
+            PCOL_ID, id,
+            PCOL_DEPART, tab[i].depart,
+            PCOL_DEST, tab[i].destination,
+            PCOL_DATE, tab[i].date,
+            PCOL_HDEP, tab[i].h_depart,
+            -1);
+    }
+    gtk_tree_view_set_model(tv, GTK_TREE_MODEL(store));
+    g_object_unref(store);
+    return n;
+}

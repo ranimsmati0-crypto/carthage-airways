@@ -1,0 +1,153 @@
+# Theme sombre des pages de connexion et de creation de compte
+
+style "fond"
+{
+  bg[NORMAL] = "#0f1b2d"
+  fg[NORMAL] = "#dbe6f5"
+}
+
+style "carte"
+{
+  bg[NORMAL] = "#16263f"
+  fg[NORMAL] = "#dbe6f5"
+}
+
+style "etiquette"
+{
+  fg[NORMAL] = "#c4d1e6"
+  fg[ACTIVE] = "#dbe6f5"
+  fg[PRELIGHT] = "#ffffff"
+  fg[SELECTED] = "#ffffff"
+}
+
+style "titre"
+{
+  fg[NORMAL] = "#ffffff"
+}
+
+style "champ"
+{
+  base[NORMAL] = "#0b1424"
+  text[NORMAL] = "#ffffff"
+  fg[NORMAL] = "#ffffff"
+  base[SELECTED] = "#2f80ed"
+  text[SELECTED] = "#ffffff"
+}
+
+style "case"
+{
+  base[NORMAL] = "#0b1424"
+  base[ACTIVE] = "#0b1424"
+  base[PRELIGHT] = "#16263f"
+  text[NORMAL] = "#ffffff"
+  fg[NORMAL] = "#dbe6f5"
+  fg[ACTIVE] = "#dbe6f5"
+  fg[PRELIGHT] = "#ffffff"
+}
+
+style "bouton_principal"
+{
+  bg[NORMAL] = "#2f80ed"
+  bg[PRELIGHT] = "#4a93f5"
+  bg[ACTIVE] = "#2467c4"
+  fg[NORMAL] = "#ffffff"
+  fg[PRELIGHT] = "#ffffff"
+  fg[ACTIVE] = "#ffffff"
+}
+
+style "bouton_secondaire"
+{
+  bg[NORMAL] = "#25344d"
+  bg[PRELIGHT] = "#2f4262"
+  bg[ACTIVE] = "#1c2940"
+  fg[NORMAL] = "#dbe6f5"
+  fg[PRELIGHT] = "#ffffff"
+  fg[ACTIVE] = "#ffffff"
+}
+
+style "message"
+{
+  fg[NORMAL] = "#ff5c5c"
+}
+
+style "ligne"
+{
+  bg[NORMAL] = "#2a3b57"
+  fg[NORMAL] = "#2a3b57"
+}
+
+class "GtkWindow"       style "fond"
+class "GtkEventBox"     style "fond"
+class "GtkLabel"        style "etiquette"
+class "GtkEntry"        style "champ"
+class "GtkCheckButton"  style "case"
+
+widget "*eventbox_carte"       style "carte"
+widget "*eventbox_carte_ins"   style "carte"
+widget "*eventbox_souligne"    style "bouton_principal"
+widget "*label_titre_login"    style "titre"
+widget "*label_titre_ins"      style "titre"
+widget "*label_login_msg"      style "message"
+widget "*hsep_titre_ins"       style "ligne"
+
+widget "*btn_connecter"        style "bouton_principal"
+widget "*btn_creer_compte"     style "bouton_secondaire"
+widget "*btn_creer_compte_ins" style "bouton_principal"
+widget "*btn_retour_ins"       style "bouton_secondaire"
+
+
+# ------------------------------------------------------------------
+# Theme clair de l'interface passager (fenetre_passager_vols)
+
+
+style "pass_fond"
+{
+  bg[NORMAL]   = "#f3f4f6"
+  fg[NORMAL]   = "#111827"
+  base[NORMAL] = "#ffffff"
+  text[NORMAL] = "#111827"
+}
+
+style "pass_carte"
+{
+  bg[NORMAL]   = "#ffffff"
+  fg[NORMAL]   = "#111827"
+  base[NORMAL] = "#ffffff"
+  text[NORMAL] = "#111827"
+}
+
+style "pass_etiquette"
+{
+  fg[NORMAL] = "#111827"
+}
+
+style "pass_champ"
+{
+  base[NORMAL]   = "#ffffff"
+  base[SELECTED] = "#2f80ed"
+  text[NORMAL]   = "#111827"
+  text[SELECTED] = "#ffffff"
+  fg[NORMAL]     = "#111827"
+}
+
+style "pass_bouton"
+{
+  bg[NORMAL]   = "#111827"
+  bg[PRELIGHT] = "#1f2937"
+  bg[ACTIVE]   = "#000000"
+  fg[NORMAL]   = "#ffffff"
+  fg[PRELIGHT] = "#ffffff"
+  fg[ACTIVE]   = "#ffffff"
+}
+
+widget "fenetre_passager_vols"            style "pass_fond"
+widget "fenetre_passager_vols.*"          style "pass_fond"
+widget "fenetre_passager_vols.*.GtkLabel" style "pass_etiquette"
+widget "fenetre_passager_vols.*.GtkEntry" style "pass_champ"
+widget "fenetre_passager_vols.*.GtkSpinButton" style "pass_champ"
+widget "fenetre_passager_vols.*.GtkTreeView"   style "pass_champ"
+widget "*eventbox_recherche_pass"         style "pass_carte"
+widget "*eventbox_liste_pass"             style "pass_carte"
+widget "*eventbox_details_pass"           style "pass_carte"
+widget "*btn_rechercher_p"                style "pass_bouton"
+widget "*btn_reserver_p"                  style "pass_bouton"
