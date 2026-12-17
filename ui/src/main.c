@@ -52,6 +52,7 @@ main (int argc, char *argv[])
         gtk_rc_parse ("data/theme_passager.rc");   /* apres theme.rc : il gagne */
         fenetre = create_fenetre_passager_vols ();
         gtk_widget_set_name (fenetre, "passager");
+        afficher_vols_passager (GTK_TREE_VIEW (lookup_widget (fenetre, "treeview_vols_p")), "", "", "");
     } else {
         fenetre = create_fenetre_admin_vols ();
         aligner_menu (fenetre);

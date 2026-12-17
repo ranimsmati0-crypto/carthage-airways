@@ -18,3 +18,15 @@ void on_treeview_vols_p_cursor_changed (GtkTreeView *treeview, gpointer user_dat
 void on_btn_reserver_p_clicked (GtkButton *button, gpointer user_data);
 
 void preparer_passager (GtkWidget *w);
+
+void
+on_button_rechercher_clicked           (GtkButton       *button,
+                                        gpointer         user_data);
+
+void
+on_button_details_clicked              (GtkButton       *button,
+                                        gpointer         user_data);
+
+void
+on_button3_clicked                     (GtkButton       *button,
+                                        gpointer         user_data);

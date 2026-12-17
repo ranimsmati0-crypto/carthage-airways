@@ -1130,7 +1130,7 @@ create_fenetre_passager_vols (void)
   GtkWidget *vbox3;
   GtkWidget *label17;
   GtkWidget *scrolledwindow2;
-  GtkWidget *treeview1;
+  GtkWidget *treeview_vols_p;
   GtkWidget *button_details;
   GtkWidget *carte_reservation;
   GtkWidget *hbox17;
@@ -1237,9 +1237,9 @@ create_fenetre_passager_vols (void)
   gtk_widget_show (scrolledwindow2);
   gtk_box_pack_start (GTK_BOX (vbox3), scrolledwindow2, TRUE, TRUE, 0);
 
-  treeview1 = gtk_tree_view_new ();
-  gtk_widget_show (treeview1);
-  gtk_container_add (GTK_CONTAINER (scrolledwindow2), treeview1);
+  treeview_vols_p = gtk_tree_view_new ();
+  gtk_widget_show (treeview_vols_p);
+  gtk_container_add (GTK_CONTAINER (scrolledwindow2), treeview_vols_p);
 
   button_details = gtk_button_new_with_mnemonic (_("D\303\251tails"));
   gtk_widget_show (button_details);
@@ -1261,6 +1261,16 @@ create_fenetre_passager_vols (void)
   gtk_widget_show (button3);
   gtk_box_pack_start (GTK_BOX (hbox17), button3, TRUE, FALSE, 0);
 
+  g_signal_connect ((gpointer) button_rechercher, "clicked",
+                    G_CALLBACK (on_button_rechercher_clicked),
+                    NULL);
+  g_signal_connect ((gpointer) button_details, "clicked",
+                    G_CALLBACK (on_button_details_clicked),
+                    NULL);
+  g_signal_connect ((gpointer) button3, "clicked",
+                    G_CALLBACK (on_button3_clicked),
+                    NULL);
+
   /* Store pointers to all widgets, for use by lookup_widget(). */
   GLADE_HOOKUP_OBJECT_NO_REF (fenetre_passager_vols, fenetre_passager_vols, "fenetre_passager_vols");
   GLADE_HOOKUP_OBJECT (fenetre_passager_vols, vbox2, "vbox2");
@@ -1279,7 +1289,7 @@ create_fenetre_passager_vols (void)
   GLADE_HOOKUP_OBJECT (fenetre_passager_vols, vbox3, "vbox3");
   GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label17, "label17");
   GLADE_HOOKUP_OBJECT (fenetre_passager_vols, scrolledwindow2, "scrolledwindow2");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, treeview1, "treeview1");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, treeview_vols_p, "treeview_vols_p");
   GLADE_HOOKUP_OBJECT (fenetre_passager_vols, button_details, "button_details");
   GLADE_HOOKUP_OBJECT (fenetre_passager_vols, carte_reservation, "carte_reservation");
   GLADE_HOOKUP_OBJECT (fenetre_passager_vols, hbox17, "hbox17");

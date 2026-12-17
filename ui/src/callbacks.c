@@ -745,3 +745,73 @@ on_btn_reserver_p_clicked              (GtkButton       *button,
               v.id, v.depart, v.destination, v.date, v.h_depart);
     message_vol (w, GTK_MESSAGE_INFO, msg);
 }
+
+void
+on_button_rechercher_clicked           (GtkButton       *button,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    const char *dep  = gtk_entry_get_text (GTK_ENTRY (lookup_widget (w, "entry_depart")));
+    const char *dest = gtk_entry_get_text (GTK_ENTRY (lookup_widget (w, "entry_dest")));
+    const char *date = gtk_entry_get_text (GTK_ENTRY (lookup_widget (w, "entry_date")));
+    int j, m, a, n;
+
+    /* la date est facultative, mais si elle est saisie : JJ/MM/AAAA */
+    if (date[0] != '\0' && sscanf (date, "%d/%d/%d", &j, &m, &a) != 3) {
+        message_vol (w, GTK_MESSAGE_WARNING, "Date invalide : utilisez JJ/MM/AAAA.");
+        return;
+    }
+
+    n = afficher_vols_passager (GTK_TREE_VIEW (lookup_widget (w, "treeview_vols_p")),
+                                dep, dest, date);
+    if (n == 0)
+        message_vol (w, GTK_MESSAGE_INFO, "Aucun vol ne correspond a votre recherche.");
+}
+
+
+void
+on_button_details_clicked              (GtkButton       *button,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    GtkTreeView *tv = GTK_TREE_VIEW (lookup_widget (w, "treeview_vols_p"));
+    GtkTreeSelection *sel = gtk_tree_view_get_selection (tv);
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+    gchar *id_txt = NULL;
+    char duree[10], msg[400];
+    Vol v;
+
+    if (!gtk_tree_selection_get_selected (sel, &model, &iter)) {
+        message_vol (w, GTK_MESSAGE_WARNING, "Selectionnez d'abord un vol.");
+        return;
+    }
+    gtk_tree_model_get (model, &iter, 0, &id_txt, -1);
+    if (id_txt == NULL || !chercher_vol (atoi (id_txt), &v)) {
+        g_free (id_txt);
+        message_vol (w, GTK_MESSAGE_ERROR, "Ce vol est introuvable.");
+        return;
+    }
+    g_free (id_txt);
+
+    calculer_duree (v.h_depart, v.h_arrivee, duree);
+    snprintf (msg, sizeof msg,
+              "Vol %d : %s -> %s\n\n"
+              "Depart : %s a %s\n"
+              "Arrivee : %s a %s\n"
+              "Duree : %s\n"
+              "Compagnie : %s\n"
+              "Statut : %s",
+              v.id, v.depart, v.destination,
+              v.date, v.h_depart, v.date_arrivee, v.h_arrivee,
+              duree, v.compagnie, v.statut);
+    message_vol (w, GTK_MESSAGE_INFO, msg);
+}
+
+
+void
+on_button3_clicked                     (GtkButton       *button,
+                                        gpointer         user_data)
+{
+
+}
