@@ -1114,373 +1114,177 @@ GtkWidget*
 create_fenetre_passager_vols (void)
 {
   GtkWidget *fenetre_passager_vols;
-  GtkWidget *hbox_pass;
-  GtkWidget *eventbox_recherche_pass;
-  GtkWidget *vbox_recherche_pass;
-  GtkWidget *label_titre_recherche;
-  GtkWidget *label_depart_p;
-  GtkWidget *entry_depart_p;
-  GtkWidget *label_destination_p;
-  GtkWidget *entry_destination_p;
-  GtkWidget *check_date_p;
-  GtkWidget *box_date_p;
-  GtkObject *spin_jour_p_adj;
-  GtkWidget *spin_jour_p;
-  GtkObject *spin_mois_p_adj;
-  GtkWidget *spin_mois_p;
-  GtkObject *spin_annee_p_adj;
-  GtkWidget *spin_annee_p;
-  GtkWidget *btn_rechercher_p;
-  GtkWidget *vbox_resultats_pass;
-  GtkWidget *eventbox_liste_pass;
-  GtkWidget *scrolledwindow_pass;
-  GtkWidget *treeview_vols_p;
-  GtkWidget *eventbox_details_pass;
-  GtkWidget *frame_details_pass;
-  GtkWidget *alignment9;
+  GtkWidget *vbox2;
+  GtkWidget *carte_recherche;
   GtkWidget *table2;
-  GtkWidget *label_val_depart_p;
-  GtkWidget *label_val_dest_p;
-  GtkWidget *label_val_date_p;
-  GtkWidget *label_val_hdep_p;
-  GtkWidget *label_val_harr_p;
-  GtkWidget *label_val_duree_p;
-  GtkWidget *label_val_compagnie_p_;
-  GtkWidget *label_val_darr_p;
-  GtkWidget *label_val_statut_p;
-  GtkWidget *label_val_id_p;
-  GtkWidget *valeur_id_p;
-  GtkWidget *valeur_depart_p;
-  GtkWidget *valeur_dest_p;
-  GtkWidget *valeur_date_p;
-  GtkWidget *valeur_hdep_p;
-  GtkWidget *valeur_darr_p;
-  GtkWidget *valeur_harr_p;
-  GtkWidget *valeur_duree_p;
-  GtkWidget *valeur_compagnie_p;
-  GtkWidget *valeur_statut_p;
-  GtkWidget *label_titre_details_p;
-  GtkWidget *btn_reserver_p;
+  GtkWidget *label14;
+  GtkWidget *label15;
+  GtkWidget *entry_depart;
+  GtkWidget *entry_dest;
+  GtkWidget *entry_date;
+  GtkWidget *button_rechercher;
+  GtkWidget *label13;
+  GtkWidget *label19;
+  GtkWidget *label20;
+  GtkWidget *carte_vols;
+  GtkWidget *vbox3;
+  GtkWidget *label17;
+  GtkWidget *scrolledwindow2;
+  GtkWidget *treeview1;
+  GtkWidget *button_details;
+  GtkWidget *carte_reservation;
+  GtkWidget *hbox17;
+  GtkWidget *label18;
+  GtkWidget *button3;
 
   fenetre_passager_vols = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-  gtk_window_set_title (GTK_WINDOW (fenetre_passager_vols), _("Rechercher un vol"));
-  gtk_window_set_position (GTK_WINDOW (fenetre_passager_vols), GTK_WIN_POS_CENTER);
-  gtk_window_set_default_size (GTK_WINDOW (fenetre_passager_vols), 900, 560);
+  gtk_window_set_title (GTK_WINDOW (fenetre_passager_vols), _("Carthage Airways - Interface Passager"));
 
-  hbox_pass = gtk_hbox_new (FALSE, 16);
-  gtk_widget_show (hbox_pass);
-  gtk_container_add (GTK_CONTAINER (fenetre_passager_vols), hbox_pass);
-  gtk_container_set_border_width (GTK_CONTAINER (hbox_pass), 16);
+  vbox2 = gtk_vbox_new (FALSE, 15);
+  gtk_widget_show (vbox2);
+  gtk_container_add (GTK_CONTAINER (fenetre_passager_vols), vbox2);
+  gtk_container_set_border_width (GTK_CONTAINER (vbox2), 15);
 
-  eventbox_recherche_pass = gtk_event_box_new ();
-  gtk_widget_show (eventbox_recherche_pass);
-  gtk_box_pack_start (GTK_BOX (hbox_pass), eventbox_recherche_pass, TRUE, FALSE, 0);
-  gtk_container_set_border_width (GTK_CONTAINER (eventbox_recherche_pass), 10);
+  carte_recherche = gtk_event_box_new ();
+  gtk_widget_show (carte_recherche);
+  gtk_box_pack_start (GTK_BOX (vbox2), carte_recherche, FALSE, TRUE, 0);
 
-  vbox_recherche_pass = gtk_vbox_new (FALSE, 8);
-  gtk_widget_show (vbox_recherche_pass);
-  gtk_container_add (GTK_CONTAINER (eventbox_recherche_pass), vbox_recherche_pass);
-  gtk_widget_set_size_request (vbox_recherche_pass, 300, -1);
-  gtk_container_set_border_width (GTK_CONTAINER (vbox_recherche_pass), 15);
-
-  label_titre_recherche = gtk_label_new (_("<span size=\"large\" weight=\"bold\">Rechercher un vol</span>"));
-  gtk_widget_show (label_titre_recherche);
-  gtk_box_pack_start (GTK_BOX (vbox_recherche_pass), label_titre_recherche, FALSE, TRUE, 0);
-  gtk_label_set_use_markup (GTK_LABEL (label_titre_recherche), TRUE);
-
-  label_depart_p = gtk_label_new (_("Depart"));
-  gtk_widget_show (label_depart_p);
-  gtk_box_pack_start (GTK_BOX (vbox_recherche_pass), label_depart_p, FALSE, TRUE, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_depart_p), 0, 0.5);
-
-  entry_depart_p = gtk_entry_new ();
-  gtk_widget_show (entry_depart_p);
-  gtk_box_pack_start (GTK_BOX (vbox_recherche_pass), entry_depart_p, FALSE, TRUE, 4);
-  gtk_entry_set_invisible_char (GTK_ENTRY (entry_depart_p), 8226);
-
-  label_destination_p = gtk_label_new (_("Destination"));
-  gtk_widget_show (label_destination_p);
-  gtk_box_pack_start (GTK_BOX (vbox_recherche_pass), label_destination_p, FALSE, TRUE, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_destination_p), 0, 0.5);
-
-  entry_destination_p = gtk_entry_new ();
-  gtk_widget_show (entry_destination_p);
-  gtk_box_pack_start (GTK_BOX (vbox_recherche_pass), entry_destination_p, FALSE, TRUE, 4);
-  gtk_entry_set_invisible_char (GTK_ENTRY (entry_destination_p), 8226);
-
-  check_date_p = gtk_check_button_new_with_mnemonic (_("Date de depart"));
-  gtk_widget_show (check_date_p);
-  gtk_box_pack_start (GTK_BOX (vbox_recherche_pass), check_date_p, FALSE, TRUE, 0);
-
-  box_date_p = gtk_hbox_new (FALSE, 0);
-  gtk_widget_show (box_date_p);
-  gtk_box_pack_start (GTK_BOX (vbox_recherche_pass), box_date_p, FALSE, TRUE, 4);
-
-  spin_jour_p_adj = gtk_adjustment_new (1, 1, 31, 1, 10, 0);
-  spin_jour_p = gtk_spin_button_new (GTK_ADJUSTMENT (spin_jour_p_adj), 1, 0);
-  gtk_widget_show (spin_jour_p);
-  gtk_box_pack_start (GTK_BOX (box_date_p), spin_jour_p, TRUE, TRUE, 0);
-
-  spin_mois_p_adj = gtk_adjustment_new (1, 1, 12, 1, 10, 0);
-  spin_mois_p = gtk_spin_button_new (GTK_ADJUSTMENT (spin_mois_p_adj), 1, 0);
-  gtk_widget_show (spin_mois_p);
-  gtk_box_pack_start (GTK_BOX (box_date_p), spin_mois_p, TRUE, TRUE, 0);
-
-  spin_annee_p_adj = gtk_adjustment_new (2026, 2026, 2100, 1, 10, 0);
-  spin_annee_p = gtk_spin_button_new (GTK_ADJUSTMENT (spin_annee_p_adj), 1, 0);
-  gtk_widget_show (spin_annee_p);
-  gtk_box_pack_start (GTK_BOX (box_date_p), spin_annee_p, TRUE, TRUE, 0);
-
-  btn_rechercher_p = gtk_button_new_with_mnemonic (_("Rechercher"));
-  gtk_widget_show (btn_rechercher_p);
-  gtk_box_pack_start (GTK_BOX (vbox_recherche_pass), btn_rechercher_p, FALSE, TRUE, 15);
-
-  vbox_resultats_pass = gtk_vbox_new (FALSE, 8);
-  gtk_widget_show (vbox_resultats_pass);
-  gtk_box_pack_start (GTK_BOX (hbox_pass), vbox_resultats_pass, TRUE, TRUE, 0);
-
-  eventbox_liste_pass = gtk_event_box_new ();
-  gtk_widget_show (eventbox_liste_pass);
-  gtk_box_pack_start (GTK_BOX (vbox_resultats_pass), eventbox_liste_pass, TRUE, TRUE, 0);
-  gtk_container_set_border_width (GTK_CONTAINER (eventbox_liste_pass), 10);
-
-  scrolledwindow_pass = gtk_scrolled_window_new (NULL, NULL);
-  gtk_widget_show (scrolledwindow_pass);
-  gtk_container_add (GTK_CONTAINER (eventbox_liste_pass), scrolledwindow_pass);
-
-  treeview_vols_p = gtk_tree_view_new ();
-  gtk_widget_show (treeview_vols_p);
-  gtk_container_add (GTK_CONTAINER (scrolledwindow_pass), treeview_vols_p);
-
-  eventbox_details_pass = gtk_event_box_new ();
-  gtk_widget_show (eventbox_details_pass);
-  gtk_box_pack_start (GTK_BOX (vbox_resultats_pass), eventbox_details_pass, FALSE, TRUE, 0);
-  gtk_container_set_border_width (GTK_CONTAINER (eventbox_details_pass), 10);
-
-  frame_details_pass = gtk_frame_new (NULL);
-  gtk_widget_show (frame_details_pass);
-  gtk_container_add (GTK_CONTAINER (eventbox_details_pass), frame_details_pass);
-  gtk_frame_set_shadow_type (GTK_FRAME (frame_details_pass), GTK_SHADOW_NONE);
-
-  alignment9 = gtk_alignment_new (0.5, 0.5, 1, 1);
-  gtk_widget_show (alignment9);
-  gtk_container_add (GTK_CONTAINER (frame_details_pass), alignment9);
-  gtk_alignment_set_padding (GTK_ALIGNMENT (alignment9), 0, 0, 12, 0);
-
-  table2 = gtk_table_new (10, 2, FALSE);
+  table2 = gtk_table_new (3, 4, FALSE);
   gtk_widget_show (table2);
-  gtk_container_add (GTK_CONTAINER (alignment9), table2);
-  gtk_table_set_row_spacings (GTK_TABLE (table2), 4);
-  gtk_table_set_col_spacings (GTK_TABLE (table2), 16);
+  gtk_container_add (GTK_CONTAINER (carte_recherche), table2);
+  gtk_table_set_row_spacings (GTK_TABLE (table2), 10);
+  gtk_table_set_col_spacings (GTK_TABLE (table2), 15);
 
-  label_val_depart_p = gtk_label_new (_("Depart"));
-  gtk_widget_show (label_val_depart_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_depart_p, 0, 1, 1, 2,
+  label14 = gtk_label_new (_("Ville de d\303\251part"));
+  gtk_widget_show (label14);
+  gtk_table_attach (GTK_TABLE (table2), label14, 0, 1, 1, 2,
                     (GtkAttachOptions) (GTK_FILL),
                     (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_depart_p), 0, 0.5);
+  gtk_misc_set_alignment (GTK_MISC (label14), 0, 0.5);
 
-  label_val_dest_p = gtk_label_new (_("Destination"));
-  gtk_widget_show (label_val_dest_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_dest_p, 0, 1, 2, 3,
+  label15 = gtk_label_new (_("Destination"));
+  gtk_widget_show (label15);
+  gtk_table_attach (GTK_TABLE (table2), label15, 1, 2, 1, 2,
                     (GtkAttachOptions) (GTK_FILL),
                     (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_dest_p), 0, 0.5);
+  gtk_misc_set_alignment (GTK_MISC (label15), 0, 0.5);
 
-  label_val_date_p = gtk_label_new (_("Date de depart"));
-  gtk_widget_show (label_val_date_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_date_p, 0, 1, 3, 4,
+  entry_depart = gtk_entry_new ();
+  gtk_widget_show (entry_depart);
+  gtk_table_attach (GTK_TABLE (table2), entry_depart, 0, 1, 2, 3,
+                    (GtkAttachOptions) (GTK_EXPAND | GTK_FILL),
+                    (GtkAttachOptions) (0), 0, 0);
+  gtk_entry_set_invisible_char (GTK_ENTRY (entry_depart), 8226);
+
+  entry_dest = gtk_entry_new ();
+  gtk_widget_show (entry_dest);
+  gtk_table_attach (GTK_TABLE (table2), entry_dest, 1, 2, 2, 3,
+                    (GtkAttachOptions) (GTK_EXPAND | GTK_FILL),
+                    (GtkAttachOptions) (0), 0, 0);
+  gtk_entry_set_invisible_char (GTK_ENTRY (entry_dest), 8226);
+
+  entry_date = gtk_entry_new ();
+  gtk_widget_show (entry_date);
+  gtk_table_attach (GTK_TABLE (table2), entry_date, 2, 3, 2, 3,
+                    (GtkAttachOptions) (GTK_EXPAND | GTK_FILL),
+                    (GtkAttachOptions) (0), 0, 0);
+  gtk_entry_set_invisible_char (GTK_ENTRY (entry_date), 8226);
+
+  button_rechercher = gtk_button_new_with_mnemonic (_("Rechercher"));
+  gtk_widget_show (button_rechercher);
+  gtk_table_attach (GTK_TABLE (table2), button_rechercher, 3, 4, 2, 3,
                     (GtkAttachOptions) (GTK_FILL),
                     (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_date_p), 0, 0.5);
 
-  label_val_hdep_p = gtk_label_new (_("Heure de depart"));
-  gtk_widget_show (label_val_hdep_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_hdep_p, 0, 1, 4, 5,
+  label13 = gtk_label_new (_("<b>Rechercher un vol</b>"));
+  gtk_widget_show (label13);
+  gtk_table_attach (GTK_TABLE (table2), label13, 0, 4, 0, 1,
                     (GtkAttachOptions) (GTK_FILL),
                     (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_hdep_p), 0, 0.5);
+  gtk_label_set_use_markup (GTK_LABEL (label13), TRUE);
+  gtk_misc_set_alignment (GTK_MISC (label13), 0, 0.5);
 
-  label_val_harr_p = gtk_label_new (_("Heure d'arrivee"));
-  gtk_widget_show (label_val_harr_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_harr_p, 0, 1, 6, 7,
+  label19 = gtk_label_new ("");
+  gtk_widget_show (label19);
+  gtk_table_attach (GTK_TABLE (table2), label19, 3, 4, 1, 2,
                     (GtkAttachOptions) (GTK_FILL),
                     (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_harr_p), 0, 0.5);
+  gtk_misc_set_alignment (GTK_MISC (label19), 0, 0.5);
 
-  label_val_duree_p = gtk_label_new (_("Duree"));
-  gtk_widget_show (label_val_duree_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_duree_p, 0, 1, 7, 8,
+  label20 = gtk_label_new (_("Date "));
+  gtk_widget_show (label20);
+  gtk_table_attach (GTK_TABLE (table2), label20, 2, 3, 1, 2,
                     (GtkAttachOptions) (GTK_FILL),
                     (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_duree_p), 0, 0.5);
+  gtk_misc_set_alignment (GTK_MISC (label20), 0, 0.5);
 
-  label_val_compagnie_p_ = gtk_label_new (_("Compagnie"));
-  gtk_widget_show (label_val_compagnie_p_);
-  gtk_table_attach (GTK_TABLE (table2), label_val_compagnie_p_, 0, 1, 8, 9,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_compagnie_p_), 0, 0.5);
+  carte_vols = gtk_event_box_new ();
+  gtk_widget_show (carte_vols);
+  gtk_box_pack_start (GTK_BOX (vbox2), carte_vols, TRUE, TRUE, 0);
 
-  label_val_darr_p = gtk_label_new (_("Date d'arrivee"));
-  gtk_widget_show (label_val_darr_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_darr_p, 0, 1, 5, 6,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_darr_p), 0, 0.5);
+  vbox3 = gtk_vbox_new (FALSE, 8);
+  gtk_widget_show (vbox3);
+  gtk_container_add (GTK_CONTAINER (carte_vols), vbox3);
+  gtk_container_set_border_width (GTK_CONTAINER (vbox3), 15);
 
-  label_val_statut_p = gtk_label_new (_("Statut"));
-  gtk_widget_show (label_val_statut_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_statut_p, 0, 1, 9, 10,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_statut_p), 0, 0.5);
+  label17 = gtk_label_new (_("<b>Vols disponibles</b>"));
+  gtk_widget_show (label17);
+  gtk_box_pack_start (GTK_BOX (vbox3), label17, FALSE, FALSE, 0);
+  gtk_label_set_use_markup (GTK_LABEL (label17), TRUE);
+  gtk_misc_set_alignment (GTK_MISC (label17), 0, 0.5);
 
-  label_val_id_p = gtk_label_new (_("Vol"));
-  gtk_widget_show (label_val_id_p);
-  gtk_table_attach (GTK_TABLE (table2), label_val_id_p, 0, 1, 0, 1,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (label_val_id_p), 0, 0.5);
+  scrolledwindow2 = gtk_scrolled_window_new (NULL, NULL);
+  gtk_widget_show (scrolledwindow2);
+  gtk_box_pack_start (GTK_BOX (vbox3), scrolledwindow2, TRUE, TRUE, 0);
 
-  valeur_id_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_id_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_id_p, 1, 2, 0, 1,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_id_p), 0, 0.5);
+  treeview1 = gtk_tree_view_new ();
+  gtk_widget_show (treeview1);
+  gtk_container_add (GTK_CONTAINER (scrolledwindow2), treeview1);
 
-  valeur_depart_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_depart_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_depart_p, 1, 2, 1, 2,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_depart_p), 0, 0.5);
+  button_details = gtk_button_new_with_mnemonic (_("D\303\251tails"));
+  gtk_widget_show (button_details);
+  gtk_box_pack_start (GTK_BOX (vbox3), button_details, FALSE, FALSE, 0);
 
-  valeur_dest_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_dest_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_dest_p, 1, 2, 2, 3,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_dest_p), 0, 0.5);
+  carte_reservation = gtk_event_box_new ();
+  gtk_widget_show (carte_reservation);
+  gtk_box_pack_start (GTK_BOX (vbox2), carte_reservation, FALSE, TRUE, 0);
 
-  valeur_date_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_date_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_date_p, 1, 2, 3, 4,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_date_p), 0, 0.5);
+  hbox17 = gtk_hbox_new (FALSE, 15);
+  gtk_widget_show (hbox17);
+  gtk_container_add (GTK_CONTAINER (carte_reservation), hbox17);
 
-  valeur_hdep_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_hdep_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_hdep_p, 1, 2, 4, 5,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_hdep_p), 0, 0.5);
+  label18 = gtk_label_new (_("Ma r\303\251servation"));
+  gtk_widget_show (label18);
+  gtk_box_pack_start (GTK_BOX (hbox17), label18, FALSE, FALSE, 0);
 
-  valeur_darr_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_darr_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_darr_p, 1, 2, 5, 6,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_darr_p), 0, 0.5);
-
-  valeur_harr_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_harr_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_harr_p, 1, 2, 6, 7,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_harr_p), 0, 0.5);
-
-  valeur_duree_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_duree_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_duree_p, 1, 2, 7, 8,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_duree_p), 0, 0.5);
-
-  valeur_compagnie_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_compagnie_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_compagnie_p, 1, 2, 8, 9,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_compagnie_p), 0, 0.5);
-
-  valeur_statut_p = gtk_label_new (_("-"));
-  gtk_widget_show (valeur_statut_p);
-  gtk_table_attach (GTK_TABLE (table2), valeur_statut_p, 1, 2, 9, 10,
-                    (GtkAttachOptions) (GTK_FILL),
-                    (GtkAttachOptions) (0), 0, 0);
-  gtk_misc_set_alignment (GTK_MISC (valeur_statut_p), 0, 0.5);
-
-  label_titre_details_p = gtk_label_new (_("<b>Details du vol</b>"));
-  gtk_widget_show (label_titre_details_p);
-  gtk_frame_set_label_widget (GTK_FRAME (frame_details_pass), label_titre_details_p);
-  gtk_label_set_use_markup (GTK_LABEL (label_titre_details_p), TRUE);
-
-  btn_reserver_p = gtk_button_new_with_mnemonic (_("Reserver ce vol"));
-  gtk_widget_show (btn_reserver_p);
-  gtk_box_pack_start (GTK_BOX (vbox_resultats_pass), btn_reserver_p, FALSE, FALSE, 0);
-
-  g_signal_connect ((gpointer) check_date_p, "toggled",
-                    G_CALLBACK (on_check_date_p_toggled),
-                    NULL);
-  g_signal_connect ((gpointer) btn_rechercher_p, "clicked",
-                    G_CALLBACK (on_btn_rechercher_p_clicked),
-                    NULL);
-  g_signal_connect ((gpointer) treeview_vols_p, "cursor_changed",
-                    G_CALLBACK (on_treeview_vols_p_cursor_changed),
-                    NULL);
-  g_signal_connect ((gpointer) btn_reserver_p, "clicked",
-                    G_CALLBACK (on_btn_reserver_p_clicked),
-                    NULL);
+  button3 = gtk_button_new_with_mnemonic (_("Modifier le si\303\250ge"));
+  gtk_widget_show (button3);
+  gtk_box_pack_start (GTK_BOX (hbox17), button3, TRUE, FALSE, 0);
 
   /* Store pointers to all widgets, for use by lookup_widget(). */
   GLADE_HOOKUP_OBJECT_NO_REF (fenetre_passager_vols, fenetre_passager_vols, "fenetre_passager_vols");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, hbox_pass, "hbox_pass");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, eventbox_recherche_pass, "eventbox_recherche_pass");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, vbox_recherche_pass, "vbox_recherche_pass");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_titre_recherche, "label_titre_recherche");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_depart_p, "label_depart_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, entry_depart_p, "entry_depart_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_destination_p, "label_destination_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, entry_destination_p, "entry_destination_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, check_date_p, "check_date_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, box_date_p, "box_date_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, spin_jour_p, "spin_jour_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, spin_mois_p, "spin_mois_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, spin_annee_p, "spin_annee_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, btn_rechercher_p, "btn_rechercher_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, vbox_resultats_pass, "vbox_resultats_pass");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, eventbox_liste_pass, "eventbox_liste_pass");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, scrolledwindow_pass, "scrolledwindow_pass");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, treeview_vols_p, "treeview_vols_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, eventbox_details_pass, "eventbox_details_pass");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, frame_details_pass, "frame_details_pass");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, alignment9, "alignment9");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, vbox2, "vbox2");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, carte_recherche, "carte_recherche");
   GLADE_HOOKUP_OBJECT (fenetre_passager_vols, table2, "table2");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_depart_p, "label_val_depart_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_dest_p, "label_val_dest_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_date_p, "label_val_date_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_hdep_p, "label_val_hdep_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_harr_p, "label_val_harr_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_duree_p, "label_val_duree_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_compagnie_p_, "label_val_compagnie_p_");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_darr_p, "label_val_darr_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_statut_p, "label_val_statut_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_val_id_p, "label_val_id_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_id_p, "valeur_id_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_depart_p, "valeur_depart_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_dest_p, "valeur_dest_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_date_p, "valeur_date_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_hdep_p, "valeur_hdep_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_darr_p, "valeur_darr_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_harr_p, "valeur_harr_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_duree_p, "valeur_duree_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_compagnie_p, "valeur_compagnie_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, valeur_statut_p, "valeur_statut_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label_titre_details_p, "label_titre_details_p");
-  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, btn_reserver_p, "btn_reserver_p");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label14, "label14");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label15, "label15");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, entry_depart, "entry_depart");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, entry_dest, "entry_dest");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, entry_date, "entry_date");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, button_rechercher, "button_rechercher");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label13, "label13");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label19, "label19");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label20, "label20");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, carte_vols, "carte_vols");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, vbox3, "vbox3");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label17, "label17");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, scrolledwindow2, "scrolledwindow2");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, treeview1, "treeview1");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, button_details, "button_details");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, carte_reservation, "carte_reservation");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, hbox17, "hbox17");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, label18, "label18");
+  GLADE_HOOKUP_OBJECT (fenetre_passager_vols, button3, "button3");
 
   return fenetre_passager_vols;
 }

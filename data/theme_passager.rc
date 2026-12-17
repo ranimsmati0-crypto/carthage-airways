@@ -2,9 +2,9 @@ style "p_fond" {
   bg[NORMAL] = "#EEF0F3"
 }
 style "p_bouton" {
-  bg[NORMAL]   = "#1B2233"
-  bg[PRELIGHT] = "#2C3650"
-  bg[ACTIVE]   = "#0F1420"
+  bg[NORMAL]   = "#1E6FC0"
+  bg[PRELIGHT] = "#2A80D6"
+  bg[ACTIVE]   = "#175A9E"
 }
 style "p_texte_bouton" {
   fg[NORMAL]   = "#FFFFFF"
