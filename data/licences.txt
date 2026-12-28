@@ -1,0 +1,8 @@
+1;Licence de vol;ATPL-4101;15;03;2028
+1;Qualification avion;A320-118;20;11;2027
+2;Licence de vol;CPL-5207;10;02;2027
+3;Sécurité cabine;CCA-6033;05;09;2028
+4;Sécurité cabine;CCA-6120;01;12;2026
+4;Certificat médical;MED-0874;18;10;2027
+5;Licence de vol;ATPL-3998;30;06;2029
+5;Certificat médical;MED-0912;12;04;2028
