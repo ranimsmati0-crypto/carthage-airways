@@ -1,6 +1,0 @@
-admin;admin123;admin
-kbensalah;1234;personnel
-strabelsi;1234;personnel
-ygharbi;1234;personnel
-ajlassi;1234;personnel
-wmansouri;1234;personnel
