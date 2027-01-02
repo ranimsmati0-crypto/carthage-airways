@@ -66,13 +66,14 @@ typedef struct {
 } Donnees;
 
 static const double COULEURS[4][3] = {
-    {0.20, 0.52, 0.89}, {0.18, 0.65, 0.40}, {0.95, 0.62, 0.15}, {0.86, 0.26, 0.24}
+    {0.263, 0.380, 0.933}, {0.063, 0.725, 0.506},
+    {0.984, 0.573, 0.235}, {0.957, 0.247, 0.369}
 };
 
 /* une couleur differente par barre de destination */
 static const double PALETTE[6][3] = {
-    {0.20, 0.47, 0.87}, {0.47, 0.35, 0.83}, {0.06, 0.62, 0.66},
-    {0.89, 0.35, 0.58}, {0.95, 0.55, 0.16}, {0.30, 0.65, 0.31}
+    {0.263, 0.380, 0.933}, {0.486, 0.227, 0.929}, {0.055, 0.647, 0.914},
+    {0.925, 0.282, 0.600}, {0.961, 0.620, 0.043}, {0.078, 0.722, 0.651}
 };
 
 static void couleur (cairo_t *cr, const double c[3])
@@ -327,29 +328,51 @@ static void colorer_fond (GtkWidget *widget, const char *code)
     gtk_widget_modify_bg (widget, GTK_STATE_NORMAL, &c);
 }
 
-/* une carte : le graphique puis son explication */
-static void ajouter_graphique (GtkWidget *box, int type, Donnees *d, const char *explication)
+/* un bloc de texte sur fond colore */
+static GtkWidget *bloc_texte (char *markup, const char *fond_couleur)
 {
-    GtkWidget *zone = gtk_drawing_area_new ();
-    GtkWidget *carte = gtk_vbox_new (FALSE, 0);
     GtkWidget *bandeau = gtk_event_box_new ();
     GtkWidget *l = gtk_label_new (NULL);
-    char *m = g_markup_printf_escaped (
-        "<span font='Ubuntu 11' foreground='#1e3a5f'>%s</span>", explication);
 
-    gtk_widget_set_size_request (zone, 580, 300);
-    g_object_set_data (G_OBJECT (zone), "type", GINT_TO_POINTER (type));
-    g_signal_connect (zone, "expose-event", G_CALLBACK (on_expose), d);
-    gtk_label_set_markup (GTK_LABEL (l), m);
-    g_free (m);
+    gtk_label_set_markup (GTK_LABEL (l), markup);
+    g_free (markup);
     gtk_label_set_line_wrap (GTK_LABEL (l), TRUE);
     gtk_widget_set_size_request (l, 550, -1);
     gtk_misc_set_alignment (GTK_MISC (l), 0, 0.5);
-    gtk_misc_set_padding (GTK_MISC (l), 14, 10);
-    colorer_fond (bandeau, "#e8f1fd");
+    gtk_misc_set_padding (GTK_MISC (l), 16, 10);
+    colorer_fond (bandeau, fond_couleur);
     gtk_container_add (GTK_CONTAINER (bandeau), l);
+    return bandeau;
+}
+
+/* une carte : le graphique, son explication puis sa conclusion */
+static void ajouter_graphique (GtkWidget *box, int type, Donnees *d, const char *explication)
+{
+    static const char *fonds[4] = {"#e3effd", "#e3f5ea", "#fdf0dc", "#eee9fb"};
+    static const char *teintes[4] = {"#1d5fbf", "#1f7a48", "#a85d00", "#5b3fb5"};
+    GtkWidget *zone = gtk_drawing_area_new ();
+    GtkWidget *carte = gtk_vbox_new (FALSE, 0);
+    const char *fin = strstr (explication, "Conclusion :");
+    char *debut = fin ? g_strndup (explication, fin - explication)
+                      : g_strdup (explication);
+
+    g_strchomp (debut);
+    gtk_widget_set_size_request (zone, 580, 300);
+    g_object_set_data (G_OBJECT (zone), "type", GINT_TO_POINTER (type));
+    g_signal_connect (zone, "expose-event", G_CALLBACK (on_expose), d);
     gtk_box_pack_start (GTK_BOX (carte), zone, FALSE, FALSE, 0);
-    gtk_box_pack_start (GTK_BOX (carte), bandeau, FALSE, FALSE, 0);
+
+    gtk_box_pack_start (GTK_BOX (carte), bloc_texte (g_markup_printf_escaped (
+        "<span font='Ubuntu 12' foreground='#334155'>%s</span>", debut),
+        "#f4f6fa"), FALSE, FALSE, 0);
+    if (fin != NULL)
+        gtk_box_pack_start (GTK_BOX (carte), bloc_texte (g_markup_printf_escaped (
+            "<span font='Ubuntu Bold 13' foreground='%s'>Conclusion</span>\n"
+            "<span font='Ubuntu Medium 12' foreground='#1e293b'>%s</span>",
+            teintes[type], fin + strlen ("Conclusion : ")),
+            fonds[type]), FALSE, FALSE, 0);
+
+    g_free (debut);
     gtk_box_pack_start (GTK_BOX (box), carte, FALSE, FALSE, 7);
 }
 
@@ -392,7 +415,7 @@ void ouvrir_statistiques (GtkWidget *parent)
     Stat *comp = donnees.comp, *dest = donnees.dest;
     int n, nc = 0, nd = 0, i, c, d, total_res;
     int best = 0, top_res = 0;
-    char txt[400], res[120];
+    char txt[1000], res[120];
     GtkWidget *dlg, *box, *defil, *entete, *titre;
 
     memset (&donnees, 0, sizeof donnees);
@@ -446,46 +469,104 @@ void ouvrir_statistiques (GtkWidget *parent)
         gtk_box_pack_start (GTK_BOX (box), gtk_label_new ("Aucun vol enregistre."),
                             FALSE, FALSE, 0);
     else {
-        /* compagnie la plus fiable ; a egalite, celle qui a le plus de vols */
-        for (i = 1; i < nc; i++)
+        int worst = 0, pic = 0, creux = 0, perturbes, m1, m2;
+        const char *avis;
+
+        /* compagnies la plus et la moins fiable */
+        for (i = 1; i < nc; i++) {
             if (fiabilite (&comp[i]) > fiabilite (&comp[best])
                 || (fiabilite (&comp[i]) == fiabilite (&comp[best])
                     && comp[i].vols > comp[best].vols))
                 best = i;
+            if (fiabilite (&comp[i]) < fiabilite (&comp[worst]))
+                worst = i;
+        }
         for (i = 1; i < nd; i++)
             if (dest[i].reservations > dest[top_res].reservations)
                 top_res = i;
 
+        /* 1. statuts */
+        perturbes = 100 * (donnees.statut[2] + donnees.statut[3]) / n;
+        avis = perturbes <= 20 ? "la situation est satisfaisante."
+             : perturbes <= 40 ? "la situation est a surveiller."
+             : "la situation est preoccupante.";
         snprintf (txt, sizeof txt,
                   "Ce cercle montre la part de chaque statut sur les %d vols : "
-                  "%d retarde(s) et %d annule(s).",
-                  n, donnees.statut[2], donnees.statut[3]);
+                  "%d prevu(s), %d a l'heure, %d retarde(s) et %d annule(s).\n\n"
+                  "Conclusion : %d%% des vols sont perturbes (retard ou annulation), %s",
+                  n, donnees.statut[0], donnees.statut[1],
+                  donnees.statut[2], donnees.statut[3], perturbes, avis);
         ajouter_graphique (box, 0, &donnees, txt);
 
-        snprintf (txt, sizeof txt,
-                  "La fiabilite est le pourcentage de vols ni retardes ni annules. "
-                  "La compagnie la plus fiable est %s (%d%%, %d vol(s)).",
-                  comp[best].nom, fiabilite (&comp[best]), comp[best].vols);
+        /* 2. fiabilite */
+        if (fiabilite (&comp[best]) == fiabilite (&comp[worst]))
+            snprintf (txt, sizeof txt,
+                      "La fiabilite est le pourcentage de vols ni retardes ni annules.\n\n"
+                      "Conclusion : toutes les compagnies ont la meme fiabilite (%d%%).",
+                      fiabilite (&comp[best]));
+        else
+            snprintf (txt, sizeof txt,
+                      "La fiabilite est le pourcentage de vols ni retardes ni annules. "
+                      "La compagnie la plus fiable est %s (%d%%, %d vol(s)) et la moins "
+                      "fiable est %s (%d%%, %d vol(s)).\n\n"
+                      "Conclusion : %s est a privilegier, tandis que les retards et "
+                      "annulations de %s sont a surveiller. Avec peu de vols, ce "
+                      "classement reste indicatif.",
+                      comp[best].nom, fiabilite (&comp[best]), comp[best].vols,
+                      comp[worst].nom, fiabilite (&comp[worst]), comp[worst].vols,
+                      comp[best].nom, comp[worst].nom);
         ajouter_graphique (box, 1, &donnees, txt);
 
+        /* 3. destinations */
         if (total_res == 0)
             g_strlcpy (res, "Aucune reservation enregistree.", sizeof res);
         else
-            snprintf (res, sizeof res, "La plus reservee est %s (%d reservation(s)).",
-                      dest[top_res].nom, dest[top_res].reservations);
+            snprintf (res, sizeof res, "La plus reservee est %s (%d sur %d reservation(s)).",
+                      dest[top_res].nom, dest[top_res].reservations, total_res);
+        avis = nd > 1 && dest[1].vols == dest[0].vols
+             ? "plusieurs destinations sont a egalite en tete."
+             : "l'offre est la plus forte vers la premiere destination du classement.";
         snprintf (txt, sizeof txt,
-                  "Chaque barre donne le nombre de vols vers une destination. "
-                  "La plus desservie est %s (%d vol(s)). %s",
-                  dest[0].nom, dest[0].vols, res);
+                  "Chaque barre donne le nombre de vols vers une destination (10 au maximum). "
+                  "En tete : %s, avec %d vol(s), soit %d%% du total. %s\n\n"
+                  "Conclusion : %s Comparer les vols et les reservations aide a "
+                  "ajuster l'offre a la demande.",
+                  dest[0].nom, dest[0].vols, 100 * dest[0].vols / n, res, avis);
         ajouter_graphique (box, 2, &donnees, txt);
 
-        ajouter_graphique (box, 3, &donnees,
-                  "Cette courbe suit le nombre de vols par mois de depart "
-                  "(12 derniers mois au maximum). Elle montre les periodes les plus chargees.");
+        /* 4. evolution par mois */
+        for (i = 1; i < donnees.nb_mois; i++) {
+            if (donnees.mois[i] > donnees.mois[pic])
+                pic = i;
+            if (donnees.mois[i] < donnees.mois[creux])
+                creux = i;
+        }
+        if (donnees.nb_mois < 2)
+            g_strlcpy (txt, "Cette courbe suit le nombre de vols par mois de depart.\n\n"
+                       "Conclusion : il faut au moins deux mois de donnees pour "
+                       "degager une tendance.", sizeof txt);
+        else {
+            m1 = donnees.premier + pic;
+            m2 = donnees.premier + creux;
+            i = donnees.mois[donnees.nb_mois - 1] - donnees.mois[0];
+            avis = i > 0 ? "le dernier mois compte plus de vols que le premier."
+                 : i < 0 ? "le dernier mois compte moins de vols que le premier."
+                 : "le premier et le dernier mois comptent autant de vols.";
+            snprintf (txt, sizeof txt,
+                      "Cette courbe suit le nombre de vols par mois de depart "
+                      "(12 mois au maximum). Maximum : %02d/%d (%d vol(s)). "
+                      "Minimum : %02d/%d (%d vol(s)).\n\n"
+                      "Conclusion : %s Les mois charges demandent plus d'avions "
+                      "et de personnel.",
+                      m1 % 12 + 1, m1 / 12, donnees.mois[pic],
+                      m2 % 12 + 1, m2 / 12, donnees.mois[creux], avis);
+        }
+        ajouter_graphique (box, 3, &donnees, txt);
     }
 
     gtk_widget_show_all (GTK_DIALOG (dlg)->vbox);
     gtk_dialog_run (GTK_DIALOG (dlg));
     gtk_widget_destroy (dlg);
 }
+
 
