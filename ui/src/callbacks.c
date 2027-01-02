@@ -12,9 +12,12 @@
 
 #include "vols.h"
 #include "callbacks.h"
+#include "affectation.h"
 #include "interface.h"
 #include "support.h"
 #include "vols_ui.h"
+#include "annulation.h"
+#include "statistiques.h"
 
 static void message_vol (GtkWidget *parent, GtkMessageType type, const char *texte);
 
@@ -89,6 +92,8 @@ void on_btn_rechercher_clicked(GtkButton *button, gpointer user_data)
     const char *dep  = gtk_entry_get_text(GTK_ENTRY(lookup_widget(w, "entry_depart")));
     const char *dest = gtk_entry_get_text(GTK_ENTRY(lookup_widget(w, "entry_destination")));
     char d_dep[11], d_arr[11];
+    const char *statut = "";
+    gchar *compagnie = NULL;
 
     if (!lire_date(w, "check_date_depart", "spin_jour_depart", "spin_mois_depart",
                    "spin_annee_depart", "Date de départ", d_dep))
@@ -102,8 +107,29 @@ void on_btn_rechercher_clicked(GtkButton *button, gpointer user_data)
         return;
     }
 
+    /* filtre statut : seulement si la case est cochee */
+    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(lookup_widget(w, "check_statut_filtre")))) {
+        if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(lookup_widget(w, "radio_prevu_filtre"))))
+            statut = "Prevu";
+        else if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(lookup_widget(w, "radio_alheure_filtre"))))
+            statut = "A l'heure";
+        else if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(lookup_widget(w, "radio_retarde_filtre"))))
+            statut = "Retarde";
+        else if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(lookup_widget(w, "radio_annule_filtre"))))
+            statut = "Annule";
+    }
+
+    /* filtre compagnie : seulement si la case est cochee */
+    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(lookup_widget(w, "check_compagnie_filtre")))) {
+        compagnie = gtk_combo_box_get_active_text(
+            GTK_COMBO_BOX(lookup_widget(w, "combo_compagnie_filtre")));
+        if (compagnie != NULL)
+            g_strstrip(compagnie);   /* enleve les espaces du debut et de la fin */
+    }
     afficher_vols_criteres(GTK_TREE_VIEW(lookup_widget(w, "treeview_vols")),
-                           dep, dest, d_dep, d_arr, "");
+                           dep, dest, d_dep, d_arr, "",
+                           statut, compagnie != NULL ? compagnie : "");
+    g_free(compagnie);
 }
 
 void on_check_date_depart_toggled(GtkToggleButton *togglebutton, gpointer user_data)
@@ -388,7 +414,7 @@ on_btn_supprimer_clicked               (GtkButton       *button,
 }
 
 void
-on_btn_affecter_clicked                (GtkButton       *button,
+on_btn_affecter_clicked_ancien              (GtkButton       *button,
                                         gpointer         user_data)
 {
     /* a implementer */
@@ -566,6 +592,11 @@ on_btn_enregistrer_aj_clicked          (GtkButton       *button,
     if (modif ? !modifier_vol (v.id, v) : !ajouter_vol (v)) {
         message_vol (form, GTK_MESSAGE_ERROR, "Erreur : le vol n'a pas pu etre enregistre.");
         return;
+    }
+    /* statut passe a "Annule" par Modifier : meme cascade */
+    if (modif && strcmp (v.statut, "Annule") == 0) {
+        int nr, ne;
+        annuler_vol (v.id, &nr, &ne);
     }
 
     gtk_widget_destroy (form);
@@ -815,3 +846,166 @@ on_button3_clicked                     (GtkButton       *button,
 {
 
 }
+
+
+void
+on_btn_affecter_clicked                (GtkButton       *button,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    GtkTreeView *tv = GTK_TREE_VIEW (lookup_widget (w, "treeview_vols"));
+    GtkTreeSelection *sel = gtk_tree_view_get_selection (tv);
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+    gchar *id_txt = NULL;
+    int id;
+
+    if (!gtk_tree_selection_get_selected (sel, &model, &iter)) {
+        message_vol (w, GTK_MESSAGE_WARNING, "Selectionnez d'abord un vol dans le tableau.");
+        return;
+    }
+    gtk_tree_model_get (model, &iter, 0, &id_txt, -1);
+    if (id_txt == NULL)
+        return;
+    id = atoi (id_txt);
+    g_free (id_txt);
+
+    if (ouvrir_affectation (w, id))
+        afficher_vols (tv, NULL);      /* rafraichit le tableau */
+}
+
+
+/* Clic sur l'icone calendrier du champ Date */
+void
+on_entry_date_icon_press               (GtkEntry            *entry,
+                                        GtkEntryIconPosition pos,
+                                        GdkEvent            *event,
+                                        gpointer             user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (entry));
+    GtkWidget *dialog, *cal;
+    guint annee, mois, jour;
+    int j, m, a;
+    char date[16];
+
+    dialog = gtk_dialog_new_with_buttons ("Choisir une date", GTK_WINDOW (w),
+                                          GTK_DIALOG_MODAL,
+                                          GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                          GTK_STOCK_OK, GTK_RESPONSE_OK, NULL);
+    cal = gtk_calendar_new ();
+    gtk_box_pack_start (GTK_BOX (GTK_DIALOG (dialog)->vbox), cal, TRUE, TRUE, 0);
+
+    /* si une date valide est deja saisie, le calendrier s'ouvre dessus */
+    if (sscanf (gtk_entry_get_text (entry), "%d/%d/%d", &j, &m, &a) == 3
+        && m >= 1 && m <= 12 && j >= 1 && j <= 31) {
+        gtk_calendar_select_month (GTK_CALENDAR (cal), m - 1, a);
+        gtk_calendar_select_day (GTK_CALENDAR (cal), j);
+    }
+    gtk_widget_show_all (dialog);
+
+    if (gtk_dialog_run (GTK_DIALOG (dialog)) == GTK_RESPONSE_OK) {
+        gtk_calendar_get_date (GTK_CALENDAR (cal), &annee, &mois, &jour);
+        snprintf (date, sizeof date, "%02u/%02u/%04u", jour, mois + 1, annee);
+        gtk_entry_set_text (entry, date);
+    }
+    gtk_widget_destroy (dialog);
+}
+
+
+/* Selection d'un vol : la carte "Ma reservation" affiche le vol choisi */
+void
+on_tv_passager_cursor_changed          (GtkTreeView     *tv,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (tv));
+    GtkWidget *label = lookup_widget (w, "label18");
+    GtkTreeSelection *sel = gtk_tree_view_get_selection (tv);
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+    gchar *id_txt = NULL, *txt;
+    Vol v;
+
+    if (label == NULL || !gtk_tree_selection_get_selected (sel, &model, &iter))
+        return;
+    gtk_tree_model_get (model, &iter, 0, &id_txt, -1);
+    if (id_txt == NULL)
+        return;
+    if (chercher_vol (atoi (id_txt), &v)) {
+        txt = g_markup_printf_escaped ("<b>Ma réservation</b>     Vol %d | %s - %s | %s à %s",
+                                       v.id, v.depart, v.destination, v.date, v.h_depart);
+        gtk_label_set_markup (GTK_LABEL (label), txt);
+        g_free (txt);
+    }
+    g_free (id_txt);
+}
+
+
+/* Deconnexion : retour a la page de connexion */
+void
+on_btn_deconnexion_clicked             (GtkButton       *button,
+                                        gpointer         user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    GtkWidget *d;
+    GError *err = NULL;
+    int rep;
+
+    d = gtk_message_dialog_new (GTK_WINDOW (w), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
+                                GTK_BUTTONS_YES_NO, "Voulez-vous vous deconnecter ?");
+    rep = gtk_dialog_run (GTK_DIALOG (d));
+    gtk_widget_destroy (d);
+    if (rep != GTK_RESPONSE_YES)
+        return;
+
+    if (!g_spawn_command_line_async ("./auth", &err)) {
+        message_vol (w, GTK_MESSAGE_ERROR, "Impossible d'ouvrir la connexion (faites make auth).");
+        g_error_free (err);
+        return;
+    }
+    gtk_widget_destroy (w);      /* ferme l'application passager */
+}
+
+
+
+void on_btn_annuler_vol_clicked (GtkButton *button, gpointer user_data)
+{
+    GtkWidget *w = gtk_widget_get_toplevel (GTK_WIDGET (button));
+    GtkWidget *tv = lookup_widget (w, "treeview_vols");
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+    GtkWidget *d;
+    gchar *id_txt;
+    char msg[120];
+    int id, rep, nr = 0, ne = 0;
+
+    if (!gtk_tree_selection_get_selected (
+            gtk_tree_view_get_selection (GTK_TREE_VIEW (tv)), &model, &iter)) {
+        afficher_message (w, "Selectionnez d'abord un vol.");
+        return;
+    }
+    gtk_tree_model_get (model, &iter, 0, &id_txt, -1);   /* colonne 0 = ID */
+    id = atoi (id_txt);
+    g_free (id_txt);
+
+    d = gtk_message_dialog_new (GTK_WINDOW (w), GTK_DIALOG_MODAL,
+            GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO, "Annuler le vol %d ?", id);
+    rep = gtk_dialog_run (GTK_DIALOG (d));
+    gtk_widget_destroy (d);
+    if (rep != GTK_RESPONSE_YES)
+        return;
+
+    if (annuler_vol (id, &nr, &ne)) {
+        sprintf (msg, "Vol %d annule : %d reservation(s) annulee(s), %d membre(s) libere(s).",
+                 id, nr, ne);
+        afficher_message (w, msg);
+    } else
+        afficher_message (w, "Echec de l'annulation.");
+
+    afficher_vols (GTK_TREE_VIEW (tv), NULL);
+}
+
+void on_btn_statistiques_clicked (GtkButton *button, gpointer user_data)
+{
+    ouvrir_statistiques (gtk_widget_get_toplevel (GTK_WIDGET (button)));
+}
+

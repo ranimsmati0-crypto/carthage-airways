@@ -45,12 +45,9 @@ create_fenetre_login (void)
   GtkWidget *label_login_mdp;
   GtkWidget *entry_login_mdp;
   GtkWidget *check_afficher_mdp;
-  GtkWidget *hbox_profil_login;
-  GtkWidget *radio_admin_login;
-  GSList *radio_admin_login_group = NULL;
-  GtkWidget *radio_passager_login;
+  GtkWidget *label2;
   GtkWidget *btn_connecter;
-  GtkWidget *btn_creer_compte;
+  GtkWidget *label_erreur;
   GtkWidget *label_login_msg;
 
   fenetre_login = gtk_window_new (GTK_WINDOW_TOPLEVEL);
@@ -131,30 +128,17 @@ create_fenetre_login (void)
   gtk_widget_show (check_afficher_mdp);
   gtk_box_pack_start (GTK_BOX (vbox_carte), check_afficher_mdp, FALSE, FALSE, 0);
 
-  hbox_profil_login = gtk_hbox_new (FALSE, 0);
-  gtk_widget_show (hbox_profil_login);
-  gtk_box_pack_start (GTK_BOX (vbox_carte), hbox_profil_login, TRUE, TRUE, 0);
-
-  radio_admin_login = gtk_radio_button_new_with_mnemonic (NULL, _("Administrateur"));
-  gtk_widget_show (radio_admin_login);
-  gtk_box_pack_start (GTK_BOX (hbox_profil_login), radio_admin_login, FALSE, FALSE, 0);
-  gtk_radio_button_set_group (GTK_RADIO_BUTTON (radio_admin_login), radio_admin_login_group);
-  radio_admin_login_group = gtk_radio_button_get_group (GTK_RADIO_BUTTON (radio_admin_login));
-
-  radio_passager_login = gtk_radio_button_new_with_mnemonic (NULL, _("Passager"));
-  gtk_widget_show (radio_passager_login);
-  gtk_box_pack_start (GTK_BOX (hbox_profil_login), radio_passager_login, FALSE, FALSE, 0);
-  gtk_radio_button_set_group (GTK_RADIO_BUTTON (radio_passager_login), radio_admin_login_group);
-  radio_admin_login_group = gtk_radio_button_get_group (GTK_RADIO_BUTTON (radio_passager_login));
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (radio_passager_login), TRUE);
+  label2 = gtk_label_new ("");
+  gtk_widget_show (label2);
+  gtk_box_pack_start (GTK_BOX (vbox_carte), label2, FALSE, FALSE, 0);
 
   btn_connecter = gtk_button_new_with_mnemonic (_("Se connecter"));
   gtk_widget_show (btn_connecter);
   gtk_box_pack_start (GTK_BOX (vbox_carte), btn_connecter, FALSE, FALSE, 0);
 
-  btn_creer_compte = gtk_button_new_with_mnemonic (_("Creer un compte"));
-  gtk_widget_show (btn_creer_compte);
-  gtk_box_pack_start (GTK_BOX (vbox_carte), btn_creer_compte, FALSE, FALSE, 0);
+  label_erreur = gtk_label_new ("");
+  gtk_widget_show (label_erreur);
+  gtk_box_pack_start (GTK_BOX (vbox_carte), label_erreur, FALSE, FALSE, 0);
 
   label_login_msg = gtk_label_new (_(" "));
   gtk_widget_show (label_login_msg);
@@ -177,11 +161,9 @@ create_fenetre_login (void)
   GLADE_HOOKUP_OBJECT (fenetre_login, label_login_mdp, "label_login_mdp");
   GLADE_HOOKUP_OBJECT (fenetre_login, entry_login_mdp, "entry_login_mdp");
   GLADE_HOOKUP_OBJECT (fenetre_login, check_afficher_mdp, "check_afficher_mdp");
-  GLADE_HOOKUP_OBJECT (fenetre_login, hbox_profil_login, "hbox_profil_login");
-  GLADE_HOOKUP_OBJECT (fenetre_login, radio_admin_login, "radio_admin_login");
-  GLADE_HOOKUP_OBJECT (fenetre_login, radio_passager_login, "radio_passager_login");
+  GLADE_HOOKUP_OBJECT (fenetre_login, label2, "label2");
   GLADE_HOOKUP_OBJECT (fenetre_login, btn_connecter, "btn_connecter");
-  GLADE_HOOKUP_OBJECT (fenetre_login, btn_creer_compte, "btn_creer_compte");
+  GLADE_HOOKUP_OBJECT (fenetre_login, label_erreur, "label_erreur");
   GLADE_HOOKUP_OBJECT (fenetre_login, label_login_msg, "label_login_msg");
 
   return fenetre_login;

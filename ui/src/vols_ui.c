@@ -1,7 +1,9 @@
 #include <stdio.h>
+#include <string.h>
 #include <gtk/gtk.h>
 #include "vols.h"
 #include "vols_ui.h"
+
 
 #define MAX_VOLS 200
 
@@ -72,13 +74,26 @@ void afficher_vols(GtkTreeView *tv, const char *filtre)
 
 void afficher_vols_criteres(GtkTreeView *tv, const char *depart,
                             const char *destination, const char *date,
-                            const char *date_arrivee, const char *heure)
+                            const char *date_arrivee, const char *heure,
+                            const char *statut, const char *compagnie)
 {
     Vol tab[MAX_VOLS];
     int n = charger_vols_criteres(tab, MAX_VOLS, depart, destination,
                                   date, date_arrivee, heure);
+    int i, k = 0;
+    for (i = 0; i < n; i++)
+        printf("n=%d statut=[%s]/[%s] comp=[%s]/[%s]\n",
+               n, tab[i].statut, statut, tab[i].compagnie, compagnie);
+    printf("total avant filtre : %d\n", n);
 
-    remplir_tableau(tv, tab, n);
+    /* chaine vide = pas de filtre */
+    for (i = 0; i < n; i++) {
+        if ((statut[0] == '\0' || strcmp(tab[i].statut, statut) == 0)
+            && (compagnie[0] == '\0' || strcmp(tab[i].compagnie, compagnie) == 0))
+            tab[k++] = tab[i];
+    }
+
+    remplir_tableau(tv, tab, k);
 }
 
 

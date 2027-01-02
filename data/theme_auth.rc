@@ -151,3 +151,15 @@ widget "*eventbox_liste_pass"             style "pass_carte"
 widget "*eventbox_details_pass"           style "pass_carte"
 widget "*btn_rechercher_p"                style "pass_bouton"
 widget "*btn_reserver_p"                  style "pass_bouton"
+
+style "login_erreur" {
+  fg[NORMAL] = "#FF6B6B"
+}
+widget "fenetre_login*label_erreur" style "login_erreur"
+
+style "login_fond" {
+  bg_pixmap[NORMAL] = "../ui/pixmaps/fond_login.png"
+}
+widget "fenetre_login" style "login_fond"
+
+widget "*btn_connecter.*" style "bouton_principal"

@@ -22,3 +22,11 @@ widget "passager*GtkButton" style "p_bouton"
 widget "passager*GtkButton*GtkLabel" style "p_texte_bouton"
 widget "passager*GtkTreeView*GtkButton" style "p_entete"
 widget "passager*GtkTreeView*GtkButton*GtkLabel" style "p_entete"
+
+style "p_carte" {
+  bg[NORMAL] = "#FFFFFF"
+  fg[NORMAL] = "#111111"
+}
+widget "passager*carte_recherche" style "p_carte"
+widget "passager*carte_vols" style "p_carte"
+widget "passager*carte_reservation" style "p_carte"

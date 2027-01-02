@@ -70,11 +70,6 @@ create_fenetre_admin_vols (void)
   GtkWidget *hbox11;
   GtkWidget *image7;
   GtkWidget *label7;
-  GtkWidget *btn_menu_parametres;
-  GtkWidget *alignment8;
-  GtkWidget *hbox12;
-  GtkWidget *image8;
-  GtkWidget *label8;
   GtkWidget *vbox1;
   GtkWidget *label_titre;
   GtkWidget *table1;
@@ -131,6 +126,16 @@ create_fenetre_admin_vols (void)
   GtkWidget *hbox16;
   GtkWidget *image13;
   GtkWidget *label12;
+  GtkWidget *btn_annuler_vol;
+  GtkWidget *alignment14;
+  GtkWidget *hbox18;
+  GtkWidget *image14;
+  GtkWidget *label21;
+  GtkWidget *btn_statistiques;
+  GtkWidget *alignment15;
+  GtkWidget *hbox19;
+  GtkWidget *image15;
+  GtkWidget *label22;
 
   fenetre_admin_vols = gtk_window_new (GTK_WINDOW_TOPLEVEL);
   gtk_widget_set_size_request (fenetre_admin_vols, -1, 460);
@@ -305,27 +310,6 @@ create_fenetre_admin_vols (void)
   label7 = gtk_label_new_with_mnemonic (_("Aeroports"));
   gtk_widget_show (label7);
   gtk_box_pack_start (GTK_BOX (hbox11), label7, FALSE, FALSE, 0);
-
-  btn_menu_parametres = gtk_button_new ();
-  gtk_widget_show (btn_menu_parametres);
-  gtk_box_pack_start (GTK_BOX (vbox_menu), btn_menu_parametres, FALSE, FALSE, 0);
-  gtk_button_set_relief (GTK_BUTTON (btn_menu_parametres), GTK_RELIEF_NONE);
-
-  alignment8 = gtk_alignment_new (0.5, 0.5, 0, 0);
-  gtk_widget_show (alignment8);
-  gtk_container_add (GTK_CONTAINER (btn_menu_parametres), alignment8);
-
-  hbox12 = gtk_hbox_new (FALSE, 2);
-  gtk_widget_show (hbox12);
-  gtk_container_add (GTK_CONTAINER (alignment8), hbox12);
-
-  image8 = create_pixmap (fenetre_admin_vols, "parametres.png");
-  gtk_widget_show (image8);
-  gtk_box_pack_start (GTK_BOX (hbox12), image8, FALSE, FALSE, 0);
-
-  label8 = gtk_label_new_with_mnemonic (_("Parametres"));
-  gtk_widget_show (label8);
-  gtk_box_pack_start (GTK_BOX (hbox12), label8, FALSE, FALSE, 0);
 
   vbox1 = gtk_vbox_new (FALSE, 0);
   gtk_widget_show (vbox1);
@@ -600,6 +584,46 @@ create_fenetre_admin_vols (void)
   gtk_widget_show (label12);
   gtk_box_pack_start (GTK_BOX (hbox16), label12, FALSE, FALSE, 0);
 
+  btn_annuler_vol = gtk_button_new ();
+  gtk_widget_show (btn_annuler_vol);
+  gtk_box_pack_start (GTK_BOX (hbox4), btn_annuler_vol, FALSE, FALSE, 0);
+
+  alignment14 = gtk_alignment_new (0.5, 0.5, 0, 0);
+  gtk_widget_show (alignment14);
+  gtk_container_add (GTK_CONTAINER (btn_annuler_vol), alignment14);
+
+  hbox18 = gtk_hbox_new (FALSE, 2);
+  gtk_widget_show (hbox18);
+  gtk_container_add (GTK_CONTAINER (alignment14), hbox18);
+
+  image14 = gtk_image_new_from_stock ("gtk-cancel", GTK_ICON_SIZE_BUTTON);
+  gtk_widget_show (image14);
+  gtk_box_pack_start (GTK_BOX (hbox18), image14, FALSE, FALSE, 0);
+
+  label21 = gtk_label_new_with_mnemonic (_("Annuler le vol"));
+  gtk_widget_show (label21);
+  gtk_box_pack_start (GTK_BOX (hbox18), label21, FALSE, FALSE, 0);
+
+  btn_statistiques = gtk_button_new ();
+  gtk_widget_show (btn_statistiques);
+  gtk_box_pack_start (GTK_BOX (hbox4), btn_statistiques, FALSE, FALSE, 0);
+
+  alignment15 = gtk_alignment_new (0.5, 0.5, 0, 0);
+  gtk_widget_show (alignment15);
+  gtk_container_add (GTK_CONTAINER (btn_statistiques), alignment15);
+
+  hbox19 = gtk_hbox_new (FALSE, 2);
+  gtk_widget_show (hbox19);
+  gtk_container_add (GTK_CONTAINER (alignment15), hbox19);
+
+  image15 = gtk_image_new_from_stock ("gtk-find", GTK_ICON_SIZE_BUTTON);
+  gtk_widget_show (image15);
+  gtk_box_pack_start (GTK_BOX (hbox19), image15, FALSE, FALSE, 0);
+
+  label22 = gtk_label_new_with_mnemonic (_("Statistiques"));
+  gtk_widget_show (label22);
+  gtk_box_pack_start (GTK_BOX (hbox19), label22, FALSE, FALSE, 0);
+
   g_signal_connect ((gpointer) check_date_depart, "toggled",
                     G_CALLBACK (on_check_date_depart_toggled),
                     NULL);
@@ -620,6 +644,12 @@ create_fenetre_admin_vols (void)
                     NULL);
   g_signal_connect ((gpointer) btn_affecter, "clicked",
                     G_CALLBACK (on_btn_affecter_clicked),
+                    NULL);
+  g_signal_connect ((gpointer) btn_annuler_vol, "clicked",
+                    G_CALLBACK (on_btn_annuler_vol_clicked),
+                    NULL);
+  g_signal_connect ((gpointer) btn_statistiques, "clicked",
+                    G_CALLBACK (on_btn_statistiques_clicked),
                     NULL);
 
   /* Store pointers to all widgets, for use by lookup_widget(). */
@@ -664,11 +694,6 @@ create_fenetre_admin_vols (void)
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, hbox11, "hbox11");
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, image7, "image7");
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, label7, "label7");
-  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, btn_menu_parametres, "btn_menu_parametres");
-  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, alignment8, "alignment8");
-  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, hbox12, "hbox12");
-  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, image8, "image8");
-  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, label8, "label8");
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, vbox1, "vbox1");
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, label_titre, "label_titre");
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, table1, "table1");
@@ -718,6 +743,16 @@ create_fenetre_admin_vols (void)
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, hbox16, "hbox16");
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, image13, "image13");
   GLADE_HOOKUP_OBJECT (fenetre_admin_vols, label12, "label12");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, btn_annuler_vol, "btn_annuler_vol");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, alignment14, "alignment14");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, hbox18, "hbox18");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, image14, "image14");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, label21, "label21");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, btn_statistiques, "btn_statistiques");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, alignment15, "alignment15");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, hbox19, "hbox19");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, image15, "image15");
+  GLADE_HOOKUP_OBJECT (fenetre_admin_vols, label22, "label22");
 
   return fenetre_admin_vols;
 }

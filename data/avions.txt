@@ -1,0 +1,4 @@
+TS-ABC;Airbus A320;180;Operationnel
+TS-DEF;Boeing 737;160;Operationnel
+TS-GHI;ATR 72;70;Operationnel
+TS-JKL;Airbus A330;250;Maintenance

@@ -30,3 +30,20 @@ on_button_details_clicked              (GtkButton       *button,
 void
 on_button3_clicked                     (GtkButton       *button,
                                         gpointer         user_data);
+
+void on_entry_date_icon_press (GtkEntry *entry, GtkEntryIconPosition pos,
+                               GdkEvent *event, gpointer user_data);
+
+void on_tv_passager_cursor_changed (GtkTreeView *tv, gpointer user_data);
+
+void on_btn_deconnexion_clicked (GtkButton *button, gpointer user_data);
+
+void on_btn_deconnexion_clicked (GtkButton *button, gpointer user_data);
+
+void
+on_btn_annuler_vol_clicked             (GtkButton       *button,
+                                        gpointer         user_data);
+
+void
+on_btn_statistiques_clicked            (GtkButton       *button,
+                                        gpointer         user_data);
